@@ -14,6 +14,7 @@ let
   xdg_data = "${projects_root}/data";
   xdg_state = "${projects_root}/state";
   browser = "firefox.desktop"; # Or "chromium-browser.desktop", "brave-browser.desktop"
+  firefoxPolicies = (builtins.fromJSON (builtins.readFile ../mozilla/firefox/policies.json)).policies;
   inherit (lib) mkForce;
 in
 {
@@ -100,17 +101,9 @@ in
     with pkgs;
     lib.unique [
       (firefox.override {
-        extraPolicies = {
-          # Optional: remove the 3rdparty policy if you don't need native messaging hosts
+        extraPolicies = firefoxPolicies // {
+          # Keep Nix-specific overrides here (e.g., stripping nativeMessagingHosts' 3rdparty policy)
           "3rdparty" = null;
-
-          ExtensionSettings = {
-            # Allow manual installation from addons.mozilla.org (or use "normal_installed" / "force_installed" with install_url to auto-install)
-            "nordpassStandalone@nordsecurity.com" = {
-              installation_mode = "normal_installed";
-              install_url = "https://addons.mozilla.org/firefox/downloads/latest/nordpass-password-manager/latest.xpi";
-            };
-          };
         };
       })
       # [adwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/)
@@ -212,6 +205,7 @@ in
       aider-chat
       atool
       shellcheck # Required backend linter utilized by the Bash LSP
+      sqlite
       black # Python formatters & linters
       btop
       bubblewrap # Sandboxing toolkit utility used for security boundaries

@@ -1,0 +1,129 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisplayBookmarksToolbar": "always",
+    "DisplayMenuBar": "default-on",
+    "ExtensionSettings": {
+      "{73a6fe31-595d-460b-a920-fcc0f8843232}": {
+        "name": "NoScript",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{73a6fe31-595d-460b-a920-fcc0f8843232}/latest.xpi"
+      },
+      "{c75a27d8-4529-449f-b67b-aba65d7a1c0a}": {
+        "name": "View Source",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{c75a27d8-4529-449f-b67b-aba65d7a1c0a}/latest.xpi"
+      },
+      "{3b56bcc7-54e5-44a2-9b44-66c3ef58c13e}": {
+        "name": "HTML Validator",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{3b56bcc7-54e5-44a2-9b44-66c3ef58c13e}/latest.xpi"
+      },
+      "{c45c406e-ab73-11d8-be73-000a95be3b12}": {
+        "name": "Web Developer",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{c45c406e-ab73-11d8-be73-000a95be3b12}/latest.xpi"
+      },
+      "{a0d7ccb3-214d-498b-b4aa-0e8fda9a7bf7}": {
+        "name": "WOT Website Security & Privacy Protection",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{a0d7ccb3-214d-498b-b4aa-0e8fda9a7bf7}/latest.xpi"
+      },
+      "FirePHPExtension-Build@firephp.org": {
+        "name": "FirePHP (Official)",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/FirePHPExtension-Build@firephp.org/latest.xpi"
+      },
+      "jsonview@brh.numbera.com": {
+        "name": "JSONView",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/jsonview@brh.numbera.com/latest.xpi"
+      },
+      "{6AC85730-7D0F-4de0-B3FA-21142DD85326}": {
+        "name": "ColorZilla",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{6AC85730-7D0F-4de0-B3FA-21142DD85326}/latest.xpi"
+      },
+      "bookmarkdupes@martin-vaeth.org": {
+        "name": "Bookmark Dupes",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/bookmarkdupes@martin-vaeth.org/latest.xpi"
+      },
+      "{086f665e-6a55-4107-9147-f9a14e72b137}": {
+        "name": "Open in Chrome™ Browser",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{086f665e-6a55-4107-9147-f9a14e72b137}/latest.xpi"
+      },
+      "{97d566da-42c5-4ef4-a03b-5a2e5f7cbcb2}": {
+        "name": "Awesome RSS",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{97d566da-42c5-4ef4-a03b-5a2e5f7cbcb2}/latest.xpi"
+      },
+      "{74145f27-f039-47ce-a470-a662b129930a}": {
+        "name": "ClearURLs",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{74145f27-f039-47ce-a470-a662b129930a}/latest.xpi"
+      },
+      "87677a2c52b84ad3a151a4a72f5bd3c4@jetpack": {
+        "name": "Grammarly: AI Writing and Grammar Checker App",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/87677a2c52b84ad3a151a4a72f5bd3c4@jetpack/latest.xpi"
+      },
+      "ciscowebexstart1@cisco.com": {
+        "name": "Cisco Webex Extension",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/ciscowebexstart1@cisco.com/latest.xpi"
+      },
+      "@contain-facebook": {
+        "name": "Facebook Container",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/@contain-facebook/latest.xpi"
+      },
+      "{28197867-b1ef-4140-8e3b-55c45b9c8460}": {
+        "name": "Integrated Inbox for Gmail & Google Apps",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/{28197867-b1ef-4140-8e3b-55c45b9c8460}/latest.xpi"
+      },
+      "bookmarksorganizer@agenedia.com": {
+        "name": "Bookmarks Organizer",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/bookmarksorganizer@agenedia.com/latest.xpi"
+      },
+      "nordvpnproxy@nordvpn.com": {
+        "name": "NordVPN - a VPN proxy extension for Firefox",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/nordvpnproxy@nordvpn.com/latest.xpi"
+      },
+      "support@lastpass.com": {
+        "name": "LastPass",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/support@lastpass.com/latest.xpi"
+      },
+      "jid1-MnnxcxisBPnSXQ@jetpack": {
+        "name": "Privacy Badger",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/jid1-MnnxcxisBPnSXQ@jetpack/latest.xpi"
+      },
+      "nordpassStandalone@nordsecurity.com": {
+        "name": "NordPass® Password Manager & Digital Vault",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/nordpassStandalone@nordsecurity.com/latest.xpi"
+      },
+      "worldwide@radio": {
+        "name": "Worldwide Radio",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/worldwide@radio/latest.xpi"
+      },
+      "bcp-tool-v1@bookmark.com": {
+        "name": "Bookmark Cleaner Pro - Duplicate Remover",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/bcp-tool-v1@bookmark.com/latest.xpi"
+      },
+      "uBlock0@raymondhill.net": {
+        "name": "uBlock Origin",
+        "installation_mode": "normal_installed",
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/uBlock0@raymondhill.net/latest.xpi"
+      }
+    }
+  }
+}

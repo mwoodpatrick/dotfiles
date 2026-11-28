@@ -8,6 +8,7 @@ Thumbs.db
 
 NordPass
 
+
 # Nix / Flakes
 result
 flake-lock.pub
@@ -139,3 +140,30 @@ undo/
 # .nvim_state/
 hermes/skills/.curator_state
 hermes/skills/.curator_backups/
+
+# 1. Ignore everything inside mozilla/ by default
+mozilla/*
+
+# 2. Un-ignore mozilla/firefox/ itself so Git can descend into it
+!mozilla/firefox/
+
+# 3. Ignore everything directly inside mozilla/firefox/
+mozilla/firefox/*
+
+# 4. Allow Git to descend into immediate subdirectories (e.g., <id>.default-release/)
+!mozilla/firefox/*/
+
+# 5. Ignore everything INSIDE those subdirectories by default (e.g., Crash Reports/*, *.sqlite)
+mozilla/firefox/*/*
+
+# 6. Re-include ONLY the specific declarative files you want tracked
+# bookmarks.json is created by directly exporting the bookmarks (via bookmarks manager)
+# and then firmatting it using:
+#   jq '.' mozilla/firefox/bookmarks.json > /tmp/bm.json && mv /tmp/bm.json mozilla/firefox/bookmarks.json
+!mozilla/firefox/policies.json
+!mozilla/firefox/bookmarks.json
+!mozilla/firefox/profiles.ini
+!mozilla/firefox/*/user.js
+!mozilla/firefox/*/containers.json
+!mozilla/firefox/*/chrome/
+!mozilla/firefox/*/chrome/**

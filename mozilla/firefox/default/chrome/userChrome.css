@@ -1,0 +1,4 @@
+#toolbar-menubar {
+  visibility: visible !important;
+  display: flex !important;
+}
