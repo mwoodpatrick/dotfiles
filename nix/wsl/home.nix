@@ -14,7 +14,7 @@ let
   xdg_data = "${projects_root}/data";
   xdg_state = "${projects_root}/state";
   browser = "firefox.desktop"; # Or "chromium-browser.desktop", "brave-browser.desktop"
-  firefoxPolicies = (builtins.fromJSON (builtins.readFile ../mozilla/firefox/policies.json)).policies;
+  firefoxPolicies = (builtins.fromJSON (builtins.readFile ../../mozilla/firefox/policies.json)).policies;
   inherit (lib) mkForce;
 in
 {
