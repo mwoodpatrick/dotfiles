@@ -150,12 +150,6 @@ mozilla/*
 # 3. Ignore everything directly inside mozilla/firefox/
 mozilla/firefox/*
 
-# 4. Allow Git to descend into immediate subdirectories (e.g., <id>.default-release/)
-!mozilla/firefox/*/
-
-# 5. Ignore everything INSIDE those subdirectories by default (e.g., Crash Reports/*, *.sqlite)
-mozilla/firefox/*/*
-
 # 6. Re-include ONLY the specific declarative files you want tracked
 # bookmarks.json is created by directly exporting the bookmarks (via bookmarks manager)
 # and then firmatting it using:
@@ -165,5 +159,4 @@ mozilla/firefox/*/*
 !mozilla/firefox/profiles.ini
 !mozilla/firefox/*/user.js
 !mozilla/firefox/*/containers.json
-!mozilla/firefox/*/chrome/
 !mozilla/firefox/*/chrome/**

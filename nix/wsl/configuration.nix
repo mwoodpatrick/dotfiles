@@ -348,16 +348,18 @@
     desktopManager.plasma6.enable = true;
 
     # Enable XRDP on port 3390 to avoid conflicting with Windows RDP (3389)
-    # Standard XRDP (xorgxrdp) speaks only the X11 display protocol and cannot 
+    # Standard XRDP (xorgxrdp) speaks only the X11 display protocol and cannot
     # host a native Wayland compositor (kwin_wayland) directly.
-    # Explicitly tells GTK4 to connect to XRDP's X11 display rather than 
+    # Explicitly tells GTK4 to connect to XRDP's X11 display rather than
     # looking for a Wayland socket.
     xrdp = {
       enable = true;
       defaultWindowManager = "${pkgs.writeShellScript "xrdp-plasma-x11" ''
         unset WAYLAND_DISPLAY
+        export MOZ_ENABLE_WAYLAND=0
         export GDK_BACKEND=x11
         export QT_QPA_PLATFORM=xcb
+        dbus-update-activation-environment --systemd WAYLAND_DISPLAY= MOZ_ENABLE_WAYLAND=0 GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb
         exec startplasma-x11
       ''}";
       port = 3390;

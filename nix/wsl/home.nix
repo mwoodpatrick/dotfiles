@@ -103,7 +103,7 @@ in
       (firefox.override {
         extraPolicies = firefoxPolicies // {
           # Keep Nix-specific overrides here (e.g., stripping nativeMessagingHosts' 3rdparty policy)
-          "3rdparty" = null;
+          "3rdparty" = { };
         };
       })
       # [adwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/)

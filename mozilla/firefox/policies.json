@@ -94,11 +94,6 @@
         "installation_mode": "normal_installed",
         "install_url": "https://addons.mozilla.org/firefox/downloads/latest/nordvpnproxy@nordvpn.com/latest.xpi"
       },
-      "support@lastpass.com": {
-        "name": "LastPass",
-        "installation_mode": "normal_installed",
-        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/support@lastpass.com/latest.xpi"
-      },
       "jid1-MnnxcxisBPnSXQ@jetpack": {
         "name": "Privacy Badger",
         "installation_mode": "normal_installed",
