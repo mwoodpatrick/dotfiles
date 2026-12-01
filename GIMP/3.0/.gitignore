@@ -1,0 +1,42 @@
+# Ignore everything in GIMP/3.0 by default
+*
+!.gitignore
+
+# Core preferences & keybindings
+!gimprc
+!shortcutsrc
+!controllerrc
+!devicerc
+!templaterc
+!unitrc
+!theme.css
+!tags.xml
+
+# UI layout (remove these 3 lines if GIMP rewrites them too noisily on exit)
+!sessionrc
+!dockrc
+!toolrc
+
+# Custom user asset & script directories (Git ignores them automatically while empty)
+!brushes/
+!brushes/**
+!dynamics/
+!dynamics/**
+!fonts/
+!fonts/**
+!gradients/
+!gradients/**
+!icons/
+!icons/**
+!palettes/
+!palettes/**
+!patterns/
+!patterns/**
+!plug-ins/
+!plug-ins/**
+!scripts/
+!scripts/**
+!themes/
+!themes/**
+!tool-presets/
+!tool-presets/**

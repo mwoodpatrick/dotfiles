@@ -1,5 +1,75 @@
 # Desktop
 
+# Shortcut
+
+This section describes how to create a one-click Windows 11 desktop shortcut that uses mstsc to connect to the KDE desktop wakes NixOS, ensures XRDP is running, connects automatically using saved credentials, and displays a KDE Plasma icon.
+
+### Step 1: Get a KDE Plasma `.ico` File
+
+Windows shortcuts require a `.ico` (or `.exe`/`.dll`) icon file—they will not accept raw `.png` or `.svg` files directly.
+
+* **Option A (Extract directly from your NixOS KDE installation):**
+Inside your NixOS WSL terminal, copy a KDE Plasma icon from the Nix store to your Windows folder and convert it with ImageMagick (or `ffmpeg`):
+```bash
+# Find a KDE / Plasma PNG icon in the Nix store
+ICON_PNG=$(find /run/current-system/sw/share/icons -name "kde*.png" -o -name "plasma*.png" | grep -E "128x128|256x256" | head -n 1)
+echo "Found: $ICON_PNG"
+
+# Convert to Windows .ico format and save to Windows Documents
+nix-shell -p imagemagick --run "magick \"$ICON_PNG\" /mnt/c/Users/<YourWindowsUser>/Documents/kde-plasma.ico"
+
+```
+
+
+* **Option B (Download):** Download a KDE Plasma `.ico` file from the web and save it to `C:\Users\<YourWindowsUser>\Documents\kde-plasma.ico`.
+
+---
+
+### Step 2: Create the Windows 11 Desktop Shortcut
+
+Because WSL2 shuts down idle distributions automatically, launching `mstsc.exe` alone will fail if the NixOS WSL instance is asleep. Pointing the shortcut to `wsl.exe` wakes NixOS, verifies `xrdp` is running, and launches `mstsc.exe` in one step.
+
+1. Right-click an empty space on your **Windows 11 Desktop** and select **New** → **Shortcut**.
+2. In the **Type the location of the item** box, enter the following command (replace `<NixOS-Distro-Name>` with your exact distro name from `wsl -l -v`, e.g., `NixOS`, and update the `.rdp` path):
+
+
+```text
+wsl.exe -d NixOS -- bash -c "systemctl is-active --quiet xrdp || sudo systemctl start xrdp; /mnt/c/Windows/System32/mstsc.exe 'C:\Users\<YourWindowsUser>\Documents\NixOS-KDE.rdp'"
+
+```
+
+
+(Tip: If `sudo systemctl start xrdp` prompts for a password when waking WSL from cold boot, add `security.sudo.extraRules` in NixOS to allow passwordless `systemctl start xrdp`, or let `systemd` start `xrdp` automatically on WSL boot via `wantedBy = [ "multi-user.target" ]`—which NixOS's `services.xrdp.enable = true` already configures by default).
+
+
+If `xrdp` already starts automatically when NixOS boots, you can simplify the target to:
+```text
+wsl.exe -d NixOS -- /mnt/c/Windows/System32/mstsc.exe "C:\Users\<YourWindowsUser>\Documents\NixOS-KDE.rdp"
+
+```
+
+
+3. Click **Next**, name the shortcut **NixOS KDE Plasma**, and click **Finish**.
+
+---
+
+### Step 3: Set the Shortcut Icon (and Hide the Flash of the Console Window)
+
+1. Right-click your new **NixOS KDE Plasma** desktop shortcut and select **Properties**.
+2. On the **Shortcut** tab:
+* Change **Run** from *Normal window* to **Minimized** (this prevents a black console window from staying visible behind your KDE desktop).
+* Click **Change Icon...** at the bottom.
+
+
+3. Click **Browse...**, select `C:\Users\<YourWindowsUser>\Documents\kde-plasma.ico`, and click **OK**.
+4. Click **Apply** → **OK**.
+
+*Verification:* Double-click the **NixOS KDE Plasma** icon on your Windows 11 desktop. The shortcut should display the KDE Plasma logo, wake your NixOS WSL-2 distribution if stopped, and open your KDE Plasma desktop session directly without prompting for connection details.
+
+[See here](https://gemini.google.com/app/861e2096957c941c) for more info
+
+
+
 # Startup
 
 On startup/login the following files are processed:

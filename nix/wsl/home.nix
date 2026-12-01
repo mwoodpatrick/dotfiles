@@ -130,11 +130,13 @@ in
       git
       gh # GitHub official CLI engine
       ghostty
+      gimp
       # [default-icon-theme](https://www.freedesktop.org/wiki/Software/icon-theme)
       # icon-theme contains the standard also references the default icon theme called hicolor.
       hicolor-icon-theme # contains the fallback “hicolor” icons
       httpie
       htop
+      imagemagickBig # Software suite to create, edit, compose, or convert bitmap images.
       isort # Python formatters & linters
       jq # Essential CLI JSON processor
       kitty
