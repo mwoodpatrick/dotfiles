@@ -2,3 +2,6 @@
 	path = nvim
 	url = git@github.com:mwoodpatrick/kickstart.nvim.git
 	branch = development
+[submodule "Desktop"]
+	path = Desktop
+	url = git@github.com:mwoodpatrick/Desktop.git

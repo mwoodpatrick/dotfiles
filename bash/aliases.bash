@@ -44,6 +44,7 @@ alias vnc='/home/nv/bin/vncserver_high_ports.sh -alwaysshared -geometry 1600x100
 # use sudo nixos-rebuild boot instead of switch. It’s safer and avoids the
 # need for live-reloading complex systemd-user states.
 alias nix-switch='sudo nixos-rebuild switch --flake $NIXOS_CONFIG_ROOT'
+alias nix-switch-debug='sudo nixos-rebuild switch --flake $NIXOS_CONFIG_ROOT --show-trace 2>&1 | tee build.log'
 alias nix-boot='sudo nixos-rebuild boot --flake $NIXOS_CONFIG_ROOT'
 alias nix-check='nix flake check $NIXOS_CONFIG_ROOT'
 alias nix-generations='sudo nixos-rebuild list-generations'

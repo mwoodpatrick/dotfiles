@@ -2,44 +2,72 @@
   description = "Multi-host NixOS WSL-2 System Configuration Flake";
 
   inputs = {
-    # Pinned stable package stream for NixOS 26.05
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    # Pinned stable package stream for NixOS
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     # Fast-moving unstable stream utilized to selectively override target mismatched services
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # Community launcher tools integration framework for native WSL capabilities
-    nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
-    nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
+    # [NixOS-WSL/](https://github.com/nix-community/NixOS-WSL)
+    # Modules for running NixOS on the Windows Subsystem for Linux
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-    # Declarative user-space dotfile profile management (Optional)
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    # [home-manager](https://github.com/nix-community/home-manager)
+    # Declarative configuration of user specific (non-global) packages and dotfiles.
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-    # Local OpenCode repository
+    # [opencode](https://github.com/anomalyco/opencode)
+    # [opencode](https://github.com/mwoodpatrick/opencode)
+    # My fork of the open source AI coding agent
     opencode = {
       url = "path:/mnt/wsl/projects/git/opencode";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # [llm-agents.nix](https://github.com/numtide/llm-agents.nix/blob/main)
     # Nix packages for AI coding agents and development tools. Automatically updated daily.
-    llm-agents.url = "github:numtide/llm-agents.nix";
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-    # Claude code
-    claude-code-nix.url = "github:sadjow/claude-code-nix";
+    # [claude-code-nix](https://github.com/sadjow/claude-code-nix)
+    # Nix package for [Claude Code](https://claude.ai/code) with hourly updates from Anthropic's native releases
+    claude-code-nix = {
+      url = "github:sadjow/claude-code-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-    # nixai: AI-Powered NixOS Assistant
-    # nix-ai.url = "github:olafkfreund/nix-ai-help";
+    # ai-factory = {
+    #   url = "github:olafkfreund/AIFactory";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
 
-    # nix-agent
-    nix-agent.url = "github:JEFF7712/nix-agent";
+    # [nix-agent](https://github.com/JEFF7712/nix-agent)
+    # MCP server and companion skills exposing composable NixOS and Home Manager operations
+    nix-agent = {
+      url = "github:JEFF7712/nix-agent";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
-    # Official Hermes Agent Flake
-    hermes-agent.url = "github:NousResearch/hermes-agent";
+    # [hermes-agent](https://github.com/NousResearch/hermes-agent)
+    # The self-improving AI agent built by [Nous Research](https://nousresearch.com/).
+    # journalctl --user -n 60 --no-pager
+    # reporting Dec 02 06:14:56 mlwpenvy-nixos (python)[89006]: hermes-gateway.service: Unable to locate executable '/nix/store/02mp3r940di4h4h3vlc8gk932bp83lj8-hermes-agent-env/bin/python': No such file or directory
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
+    # [sops-nix](https://github.com/Mic92/sops-nix)
     # Secrets management for NixOS
-    # sops-nix.url = "github:convolutional/sops-nix";
-    # Add sops-nix input
+    # Integrates sops into nixos
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

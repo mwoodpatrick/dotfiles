@@ -149,7 +149,6 @@ in
       lswt
       mesa-demos # [Collection of demos and test programs for OpenGL and Mesa](https://github.com/mirror/mesa-demos)
       neovide
-      nordpass
       unstable.neovim
       nerdfix
       nodejs_26
@@ -368,7 +367,7 @@ in
       xprop
       xwininfo
       yarn
-      yq-go # Provides a reliable YAML processor/parser
+      unstable.yq-go # Provides a reliable YAML processor/parser
       # Migrated from configuration.nix
       # inputs.claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
       unstable.zed-editor
