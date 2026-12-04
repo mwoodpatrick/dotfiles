@@ -14,7 +14,8 @@ let
   xdg_data = "${projects_root}/data";
   xdg_state = "${projects_root}/state";
   browser = "firefox.desktop"; # Or "chromium-browser.desktop", "brave-browser.desktop"
-  firefoxPolicies = (builtins.fromJSON (builtins.readFile ../../mozilla/firefox/policies.json)).policies;
+  firefoxPolicies =
+    (builtins.fromJSON (builtins.readFile ../../mozilla/firefox/policies.json)).policies;
   inherit (lib) mkForce;
 in
 {
@@ -375,6 +376,12 @@ in
     ];
 
   programs.home-manager.enable = true;
+
+  # See [A Cursed Guide to KDE Development on NixOS](https://ritchie.page/blog/a-guide-to-kde-development-on-nixos/)
+  programs.distrobox = {
+    enable = true;
+    settings.QT_PLUGIN_PATH = "";
+  };
 
   # 3. Automated Git Architecture Configurations
   # Ties directly into your upstream tracking layout definitions

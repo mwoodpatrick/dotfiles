@@ -50,12 +50,17 @@
   };
 
   # Enable the Docker daemon service
-  virtualisation.docker = {
+#  virtualisation.docker = {
+#    enable = true;
+#    # Explicitly bind the default bridge to a custom, non-overlapping subnet
+#    extraOptions = ''
+#      --bip=192.168.150.1/24
+#    '';
+#  };
+
+  virtualisation.podman = {
     enable = true;
-    # Explicitly bind the default bridge to a custom, non-overlapping subnet
-    extraOptions = ''
-      --bip=192.168.150.1/24
-    '';
+    dockerCompat = true;
   };
 
   # [Fonts](https://nixos.wiki/wiki/Fonts)
@@ -118,6 +123,7 @@
       age # Provides age and age-keygen
       at-spi2-core
       chafa
+      distrobox
       gcc
       ghostscript
       glib # C library of programming buildings blocks
@@ -134,9 +140,6 @@
       kdePackages.kate
       kdePackages.kwin
       kdePackages.plasma-workspace
-      wayland-utils
-
-      xclip
       mermaid-cli
       mesa-demos
       mkpasswd
@@ -144,12 +147,14 @@
       sops # Secrets management CLI
       ssh-to-age # Convert ssh private keys in ed25519 format to age keys
       tectonic
-      timg
-      wget
-      xdotool # Fake keyboard/mouse input, window management, and more.if using X11 routing fallback
-
-      wayvnc
       tigervnc
+      timg
+      wayland-utils
+      wayvnc
+      weston
+      wget
+      xclip
+      xdotool # Fake keyboard/mouse input, window management, and more.if using X11 routing fallback
     ];
   };
 
@@ -348,12 +353,12 @@
     # Disable desktop manager / display manager modules
 
     # Enable X11 and KDE Plasma 6
-#     xserver = {
-#       enable = true;
-#       xkb.layout = "us";
-#     };
-# 
-#     desktopManager.plasma6.enable = true;
+    #     xserver = {
+    #       enable = true;
+    #       xkb.layout = "us";
+    #     };
+    #
+    #     desktopManager.plasma6.enable = true;
 
     greetd.enable = false;
 
@@ -426,82 +431,82 @@
   # host a native Wayland compositor (kwin_wayland) directly.
   # Explicitly tells GTK4 to connect to XRDP's X11 display rather than
   # looking for a Wayland socket.
-#   services.xrdp = {
-#     enable = true;
-#     port = 3390;
-#     openFirewall = true;
-#     defaultWindowManager = "${pkgs.writeShellScript "xrdp-plasma-wayland" ''
-#       exec > /tmp/xrdp-plasma.log 2>&1
-#       set -x
-#       echo "Initializing environment"
-# 
-#       export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-#       if [ ! -d "$XDG_RUNTIME_DIR" ]; then
-#         mkdir -p "$XDG_RUNTIME_DIR"
-#         chmod 0700 "$XDG_RUNTIME_DIR"
-#       else
-#         echo "Found XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR"
-#       fi
-# 
-#       # Remove any stale lockfile from a previous crashed kwin_wayland run
-#       rm -f "$XDG_RUNTIME_DIR/wayland-1" "$XDG_RUNTIME_DIR/wayland-1.lock"
-# 
-#       # Ensure startkderc disables systemdBoot in a writable config path
-#       mkdir -p "$HOME/.config"
-#       ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$HOME/.config/startkderc" --group General --key systemdBoot false
-# 
-#       unset WAYLAND_DISPLAY
-#       unset DBUS_SESSION_BUS_ADDRESS
-#       unset XDG_SESSION_ID
-#       export XDG_SESSION_TYPE=wayland
-#       export XDG_CURRENT_DESKTOP=KDE
-#       export DESKTOP_SESSION=plasma
-#       export KDE_SESSION_VERSION=6
-#       export QT_QPA_PLATFORM="wayland;xcb"
-#       export GDK_BACKEND="wayland,x11"
-#       export MOZ_ENABLE_WAYLAND=1
-#       export LIBGL_ALWAYS_SOFTWARE=1
-#       export QT_QUICK_BACKEND=software
-#       export PATH="/run/current-system/sw/bin:$PATH"
-# 
-#       # Save XRDP's X11 DISPLAY for vncviewer, then unset DISPLAY so kwin_wayland uses virtual backend
-#       export XRDP_X11_DISPLAY="$DISPLAY"
-#       unset DISPLAY
-# 
-#       ${pkgs.dbus}/bin/dbus-run-session ${pkgs.bash}/bin/bash -c '
-#         set -x
-#         ${pkgs.kdePackages.kwin}/bin/kwin_wayland \
-#           --virtual \
-#           --socket wayland-1 \
-#           --width 1920 \
-#           --height 1080 \
-#           --xwayland \
-#           --exit-with-session \
-#           ${pkgs.kdePackages.plasma-workspace}/bin/startplasma-wayland &
-#         KWIN_PID=$!
-# 
-#         # Wait up to 6s for wayland-1 socket to appear
-#         for i in $(seq 1 30); do
-#           [ -S "$XDG_RUNTIME_DIR/wayland-1" ] && break
-#           sleep 0.2
-#         done
-# 
-#         WAYLAND_DISPLAY=wayland-1 ${pkgs.wayvnc}/bin/wayvnc 127.0.0.1 5900 &
-#         VNC_PID=$!
-# 
-#         # Wait for wayvnc to listen on port 5900 before launching vncviewer
-#         for i in $(seq 1 20); do
-#           ${pkgs.iproute2}/bin/ss -tln | grep -q ":5900 " && break
-#           sleep 0.2
-#         done
-# 
-#         DISPLAY="$XRDP_X11_DISPLAY" ${pkgs.tigervnc}/bin/vncviewer -Fullscreen -SecurityTypes None 127.0.0.1:5900
-# 
-#         kill $VNC_PID $KWIN_PID 2>/dev/null || true
-#       '
-#       echo "XRDP Plasma session exited with code: $?"
-#     ''}";
-#   };
+  #   services.xrdp = {
+  #     enable = true;
+  #     port = 3390;
+  #     openFirewall = true;
+  #     defaultWindowManager = "${pkgs.writeShellScript "xrdp-plasma-wayland" ''
+  #       exec > /tmp/xrdp-plasma.log 2>&1
+  #       set -x
+  #       echo "Initializing environment"
+  #
+  #       export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+  #       if [ ! -d "$XDG_RUNTIME_DIR" ]; then
+  #         mkdir -p "$XDG_RUNTIME_DIR"
+  #         chmod 0700 "$XDG_RUNTIME_DIR"
+  #       else
+  #         echo "Found XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR"
+  #       fi
+  #
+  #       # Remove any stale lockfile from a previous crashed kwin_wayland run
+  #       rm -f "$XDG_RUNTIME_DIR/wayland-1" "$XDG_RUNTIME_DIR/wayland-1.lock"
+  #
+  #       # Ensure startkderc disables systemdBoot in a writable config path
+  #       mkdir -p "$HOME/.config"
+  #       ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file "$HOME/.config/startkderc" --group General --key systemdBoot false
+  #
+  #       unset WAYLAND_DISPLAY
+  #       unset DBUS_SESSION_BUS_ADDRESS
+  #       unset XDG_SESSION_ID
+  #       export XDG_SESSION_TYPE=wayland
+  #       export XDG_CURRENT_DESKTOP=KDE
+  #       export DESKTOP_SESSION=plasma
+  #       export KDE_SESSION_VERSION=6
+  #       export QT_QPA_PLATFORM="wayland;xcb"
+  #       export GDK_BACKEND="wayland,x11"
+  #       export MOZ_ENABLE_WAYLAND=1
+  #       export LIBGL_ALWAYS_SOFTWARE=1
+  #       export QT_QUICK_BACKEND=software
+  #       export PATH="/run/current-system/sw/bin:$PATH"
+  #
+  #       # Save XRDP's X11 DISPLAY for vncviewer, then unset DISPLAY so kwin_wayland uses virtual backend
+  #       export XRDP_X11_DISPLAY="$DISPLAY"
+  #       unset DISPLAY
+  #
+  #       ${pkgs.dbus}/bin/dbus-run-session ${pkgs.bash}/bin/bash -c '
+  #         set -x
+  #         ${pkgs.kdePackages.kwin}/bin/kwin_wayland \
+  #           --virtual \
+  #           --socket wayland-1 \
+  #           --width 1920 \
+  #           --height 1080 \
+  #           --xwayland \
+  #           --exit-with-session \
+  #           ${pkgs.kdePackages.plasma-workspace}/bin/startplasma-wayland &
+  #         KWIN_PID=$!
+  #
+  #         # Wait up to 6s for wayland-1 socket to appear
+  #         for i in $(seq 1 30); do
+  #           [ -S "$XDG_RUNTIME_DIR/wayland-1" ] && break
+  #           sleep 0.2
+  #         done
+  #
+  #         WAYLAND_DISPLAY=wayland-1 ${pkgs.wayvnc}/bin/wayvnc 127.0.0.1 5900 &
+  #         VNC_PID=$!
+  #
+  #         # Wait for wayvnc to listen on port 5900 before launching vncviewer
+  #         for i in $(seq 1 20); do
+  #           ${pkgs.iproute2}/bin/ss -tln | grep -q ":5900 " && break
+  #           sleep 0.2
+  #         done
+  #
+  #         DISPLAY="$XRDP_X11_DISPLAY" ${pkgs.tigervnc}/bin/vncviewer -Fullscreen -SecurityTypes None 127.0.0.1:5900
+  #
+  #         kill $VNC_PID $KWIN_PID 2>/dev/null || true
+  #       '
+  #       echo "XRDP Plasma session exited with code: $?"
+  #     ''}";
+  #   };
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
