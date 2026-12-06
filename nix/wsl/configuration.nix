@@ -50,13 +50,13 @@
   };
 
   # Enable the Docker daemon service
-#  virtualisation.docker = {
-#    enable = true;
-#    # Explicitly bind the default bridge to a custom, non-overlapping subnet
-#    extraOptions = ''
-#      --bip=192.168.150.1/24
-#    '';
-#  };
+  #  virtualisation.docker = {
+  #    enable = true;
+  #    # Explicitly bind the default bridge to a custom, non-overlapping subnet
+  #    extraOptions = ''
+  #      --bip=192.168.150.1/24
+  #    '';
+  #  };
 
   virtualisation.podman = {
     enable = true;
@@ -338,6 +338,13 @@
   };
 
   services = {
+    # Core audio routing
+
+    pipewire = {
+      enable = true;
+      pulse.enable = false; # Keep WSLg's PulseServer handling Windows audio output
+    };
+
     # running a lightweight notification daemon to satisfy GLFW
     # (the windowing/input C library Kitty links against).
     dunst.enable = true;
@@ -374,15 +381,6 @@
 
     # [services.desktopManager](https://mynixos.com/nixpkgs/options/services.desktopManager)
     # services.desktopManager.plasma6.enable = true;
-
-    # Core audio routing
-    #  security.rtkit.enable = true;
-    #  services.pipewire = {
-    #    enable = true;
-    #    alsa.enable = true;
-    #    alsa.support32Bit = true;
-    #    pulse.enable = true;
-    #  };
 
     # Enable the Ollama Service
     # Enable the background daemon service

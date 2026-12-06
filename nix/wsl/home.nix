@@ -345,6 +345,7 @@ in
       sqlite # Provides both the CLI utility and sqlite3 libraries
       stylua
       imagemagick
+      trilium-desktop # Hierarchical note taking application with focus on building large personal knowledge bases
       tmux
       trash-cli
       tree-sitter
