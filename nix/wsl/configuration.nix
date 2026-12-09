@@ -128,18 +128,8 @@
       ghostscript
       glib # C library of programming buildings blocks
       gnumake
-      # Collection of GSettings schemas for settings shared by various components of a desktop
-      gsettings-desktop-schemas
-      # [default-icon-theme](https://www.freedesktop.org/wiki/Software/icon-theme)
-      # icon-theme contains the standard also references the default icon theme called hicolor.
-      hicolor-icon-theme # contains the fallback “hicolor” icons
       kmod # Provides lsmod, modprobe, rmmod, etc
       # inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default
-      kdePackages.konsole
-      kdePackages.dolphin
-      kdePackages.kate
-      kdePackages.kwin
-      kdePackages.plasma-workspace
       mermaid-cli
       mesa-demos
       mkpasswd
@@ -147,13 +137,8 @@
       sops # Secrets management CLI
       ssh-to-age # Convert ssh private keys in ed25519 format to age keys
       tectonic
-      tigervnc
       timg
-      wayland-utils
-      wayvnc
-      weston
       wget
-      xclip
       xdotool # Fake keyboard/mouse input, window management, and more.if using X11 routing fallback
     ];
   };

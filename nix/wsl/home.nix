@@ -11,6 +11,7 @@ let
   # home = config.home.homeDirectory;
   projects_root = "/mnt/wsl/projects";
   git_root = "${projects_root}/git";
+  xdg_config = "${git_root}/dotfiles";
   xdg_data = "${projects_root}/data";
   xdg_state = "${projects_root}/state";
   browser = "firefox.desktop"; # Or "chromium-browser.desktop", "brave-browser.desktop"
@@ -23,6 +24,16 @@ in
     # Optional: Only needed if you install GUI apps in home.packages rather than configuration.nix
     homeDirectory = "/home/${username}";
 
+    # systemd --user spawns at WSL boot before your interactive shell runs
+    # systemd --user reads $HOME/.config/environment.d/*.conf at user-manager boot
+    # Generates ~/.config/environment.d/10-home-manager.conf
+    # systemctl --user show-environment | grep XDG_CONFIG_HOME
+    file.".config/environment.d/10-xdg.conf".text = ''
+      XDG_CONFIG_HOME=${xdg_config}
+    '';
+
+    # written to hm-session-vars.sh, which is sourced by ~/.profile /
+    # ~/.bash_profile after systemd --user has already booted.
     sessionVariables = {
       # Ensure Ollama daemon target is consistently set in the shell session
       OLLAMA_HOST = "http://localhost:11434";
@@ -43,7 +54,8 @@ in
       enable = false;
     };
     # Controls where ~/.config files go
-    configHome = "${git_root}/dotfiles";
+    # configHome = "${git_root}/dotfiles";
+    configHome = "/mnt/wsl/projects/git/dotfiles";
     # Controls where ~/.local/share files (and applications/) go
     dataHome = "${projects_root}/data";
 
