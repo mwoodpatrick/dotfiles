@@ -245,7 +245,64 @@
   systemd = {
     # Mask the WSL-generated mount guard unit
     units."wsl-mnt-guard.service".enable = false;
-    services.wsl-mnt-guard.enable = false;
+
+    services = {
+      wsl-mnt-guard.enable = false;
+
+      wslg-x11-writable = {
+        description = "Make /tmp/.X11-unix writable while preserving WSLg X0";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "local-fs.target" ];
+        before = [ "user@.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = pkgs.writeShellScript "fix-x11-unix" ''
+            # Peel off any read-only WSLg bind mount if present
+            if ${pkgs.util-linux}/bin/findmnt -no OPTIONS /tmp/.X11-unix 2>/dev/null | tail -n 1 | grep -qw ro; then
+              ${pkgs.util-linux}/bin/umount -l /tmp/.X11-unix/X0 2>/dev/null || true
+              ${pkgs.util-linux}/bin/umount -l /tmp/.X11-unix
+            fi
+
+            # Mount writable tmpfs if /tmp/.X11-unix is not already a writable tmpfs
+            if ! ${pkgs.util-linux}/bin/findmnt -no FSTYPE,OPTIONS /tmp/.X11-unix 2>/dev/null | tail -n 1 | grep -q '^tmpfs .*rw'; then
+              mkdir -p /tmp/.X11-unix
+              ${pkgs.util-linux}/bin/mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /tmp/.X11-unix
+            fi
+
+            chmod 1777 /tmp/.X11-unix
+
+            # Bind-mount WSLg's X0 socket if available and not yet mounted
+            if [ -S /mnt/wslg/.X11-unix/X0 ] && ! ${pkgs.util-linux}/bin/findmnt /tmp/.X11-unix/X0 >/dev/null 2>&1; then
+              touch /tmp/.X11-unix/X0
+              ${pkgs.util-linux}/bin/mount --bind /mnt/wslg/.X11-unix/X0 /tmp/.X11-unix/X0
+            fi
+          '';
+        };
+      };
+    };
+
+    # By default, WSLg mounts /tmp/.X11-unix read-only (`ro`), which prevents
+    # secondary X servers (such as nested Xwayland on :1) from creating new X11
+    # Unix domain sockets (/tmp/.X11-unix/X1).
+    #
+    # Mounting a writable tmpfs on /tmp/.X11-unix BEFORE NixOS-WSL's
+    # `tmp-.X11\x2dunix-X0.mount` runs allows nested Xwayland instances to bind
+    # :1+ while preserving WSLg's host :0 socket bind-mount on top of it (and
+    # avoids tearing down the active X0 mount unit during `nixos-rebuild switch`).
+    mounts = [
+      {
+        what = "tmpfs";
+        where = "/tmp/.X11-unix";
+        type = "tmpfs";
+        options = "mode=1777,nosuid,nodev";
+        before = [
+          "tmp-.X11\\x2dunix-X0.mount"
+          "local-fs.target"
+        ];
+        wantedBy = [ "local-fs.target" ];
+      }
+    ];
 
     # Create a symlink /usr/share/applications -> /run/current-system/sw/share/applications
     # 'L+' creates or overrides a symbolic link:
@@ -256,14 +313,15 @@
       "L+ /usr/share/icons - - - - /run/current-system/sw/share/icons"
       "L+ /home/${username}/.local/share/icons/ - - - - /etc/profiles/per-user/${username}/share/icons"
     ];
+
+    # Ensure the systemd user manager is properly configured to linger
+    # This allows systemd to manage user services even when you aren't logged in
+    user.services.nix-daemon.wantedBy = [ "multi-user.target" ];
+
   };
 
   networking.hostName = "${hostName}";
   networking.interfaces.eth0.mtu = 1350;
-
-  # Ensure the systemd user manager is properly configured to linger
-  # This allows systemd to manage user services even when you aren't logged in
-  systemd.user.services.nix-daemon.wantedBy = [ "multi-user.target" ];
 
   # Workaround for NixOS 26.05 activation bug under headless WSL states
   # Bypasses the broken user-space systemd reload loop during nixos-rebuild switch

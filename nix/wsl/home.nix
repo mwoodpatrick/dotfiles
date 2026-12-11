@@ -140,6 +140,7 @@ in
       fortune
       fzf
       gemini-cli
+      gettext # set of translation tools and documentation
       git
       gh # GitHub official CLI engine
       ghostty
