@@ -30,6 +30,7 @@ in
     # systemctl --user show-environment | grep XDG_CONFIG_HOME
     file.".config/environment.d/10-xdg.conf".text = ''
       XDG_CONFIG_HOME=${xdg_config}
+      XDG_DATA_HOME=${xdg_data}
     '';
 
     # written to hm-session-vars.sh, which is sourced by ~/.profile /
@@ -123,6 +124,8 @@ in
       # Building blocks for modern adaptive GNOME applications.
       adwaita-icon-theme # a modern theme used by many apps
       aider-chat
+      antigravity-cli # Google's Go-based terminal user interface (TUI) agent client
+      antigravity-ide # Agentic development platform, evolving the IDE into the agent-first era
       atool
       shellcheck # Required backend linter utilized by the Bash LSP
       black # Python formatters & linters
@@ -139,7 +142,6 @@ in
       file # Provides the core `file` utility binary
       fortune
       fzf
-      gemini-cli
       gettext # set of translation tools and documentation
       git
       gh # GitHub official CLI engine
@@ -311,6 +313,7 @@ in
       unstable.ollama
       ponysay
       python3Packages.openai
+      unstable.opencode # Official Nixpkgs unstable derivation
       # opencode
       # Local OpenCode build via flake input:
       # OpenCode CLI target
@@ -318,7 +321,6 @@ in
       # inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.opencode-desktop
       # OpenCode Desktop (Electron/GUI) target
       # inputs.opencode.packages.${pkgs.system}.desktop
-      # unstable.opencode # Official Nixpkgs unstable derivation
       # (pkgs.opencode.override {
       # npmDepsHash = "sha256-prx9dX7kUvs/E3zopkaPk5LXh3xJAy5sZeum/W8L7cA=";
       # })
