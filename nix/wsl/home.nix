@@ -354,7 +354,10 @@ in
       librsvg # Small library to render SVG images to Cairo surfaces
       resvg # SVG rendering library.
       ripgrep # Optimal regex finder for tools like Telescope/Nvim
-      rustup # Includes cargo, rustc, etc.
+      # Nix cannot track references from rustup toolchains so needed files get garbage collected causing build failures
+      # rustup # Includes cargo, rustc, etc.
+      cargo
+      rustc
       shfmt # bash formatter
       slirp4netns # User-space network engine for rootless sandboxes
       sqlite # Provides both the CLI utility and sqlite3 libraries

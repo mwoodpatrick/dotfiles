@@ -28,6 +28,7 @@ alias la='ls -A'
 alias l='ls -CF'
 alias ltr='ls -ltr'
 alias ltrt='ls -ltr | tail'
+alias nvim_check='nvim --headless "+checkhealth" "+%print" +qall 2>&1 | grep -E "^- (ERROR|WARNING):"'
 alias pe=printenv
 alias rs='eval `resize`'
 alias hssh='ssh c823543-a.stcla1.sfba.home.com'
