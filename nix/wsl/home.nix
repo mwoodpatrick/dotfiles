@@ -18,6 +18,24 @@ let
   firefoxPolicies =
     (builtins.fromJSON (builtins.readFile ../../mozilla/firefox/policies.json)).policies;
   inherit (lib) mkForce;
+  win32yank = pkgs.stdenvNoCC.mkDerivation {
+    pname = "win32yank";
+    version = "0.1.1";
+
+    src = pkgs.fetchzip {
+      url = "https://github.com/equalsraf/win32yank/releases/download/v0.1.1/win32yank-x64.zip";
+      sha256 = "sha256-4ivE1cYZhYs4ibx5oiYMOhbse9bdOomk7RjgdVl5lD0=";
+      stripRoot = false;
+    };
+
+    dontBuild = true;
+    dontFixup = true; # Required: do not run ELF patchelf/strip on a Windows .exe
+
+    installPhase = ''
+      mkdir -p $out/bin
+      install -m 755 win32yank.exe $out/bin/win32yank.exe
+    '';
+  };
 in
 {
   home = {
@@ -392,6 +410,7 @@ in
       # inputs.claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
       unstable.zed-editor
       tinywl
+      win32yank
     ];
 
   programs.home-manager.enable = true;

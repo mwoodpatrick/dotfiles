@@ -66,7 +66,7 @@ unset LD_LIBRARY_PATH
 if [ -z "${PATH_BASE+x}" ]; then
     # echo ".bashrc: defining PATH_BASE=$PATH"
     export PATH_BASE="$PATH"
-    export PATH="/run/wrappers/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/wsl/lib:/etc/profiles/per-user/mwoodpatrick/bin:/run/current-system/sw/bin"
+    export PATH="/run/wrappers/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/wsl/lib:/etc/profiles/per-user/mwoodpatrick/bin:/run/current-system/sw/bin:/mnt/c/Windows/System32"
 fi
 
 export SCRIPT_PATH=$(realpath "${BASH_SOURCE[0]}")
