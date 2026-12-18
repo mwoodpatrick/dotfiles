@@ -58,9 +58,15 @@
   #    '';
   #  };
 
-  virtualisation.podman = {
-    enable = true;
-    dockerCompat = true;
+  virtualisation = {
+    podman = {
+      enable = true;
+      dockerCompat = true;
+    };
+
+    libvirtd = {
+      enable = true;
+    };
   };
 
   # [Fonts](https://nixos.wiki/wiki/Fonts)
@@ -129,6 +135,7 @@
       glib # C library of programming buildings blocks
       gnumake
       kmod # Provides lsmod, modprobe, rmmod, etc
+      libvirt # Toolkit to interact with the virtualization capabilities of recent versions of Linux and other OSes.
       # inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default
       mermaid-cli
       mesa-demos
@@ -138,6 +145,7 @@
       ssh-to-age # Convert ssh private keys in ed25519 format to age keys
       tectonic
       timg
+      virt-manager # Desktop user interface for managing virtual machines.
       wget
       xdotool # Fake keyboard/mouse input, window management, and more.if using X11 routing fallback
     ];
@@ -222,6 +230,10 @@
       defaultEditor = true; # Automatically assigns $EDITOR and $VISUAL to nvim
       viAlias = true; # Maps 'vi' command to nvim
       vimAlias = true; # Maps 'vim' command to nvim
+    };
+
+    virt-manager = {
+      enable = true;
     };
   };
 
@@ -349,9 +361,10 @@
       isNormalUser = true;
       description = "${username}";
       extraGroups = [
+        "docker"
+        "libvirtd"
         "networkmanager"
         "wheel"
-        "docker"
       ];
       hashedPasswordFile = config.sops.secrets.mlwp_password.path;
       linger = true;

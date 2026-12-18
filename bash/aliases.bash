@@ -19,6 +19,7 @@ alias cndn='cvs -n update -d 2>&1 | grep New'
 alias demangle='c++filt'
 alias ds=dirs
 alias gimp='gimp >/dev/null 2>&1 &'
+alias gityank='git diff --staged | win32yank.exe  -i'
 alias h=history
 alias ht='history | tail -50'
 alias hl='history | less'

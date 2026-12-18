@@ -182,6 +182,7 @@ in
       lsof
       lswt
       mesa-demos # [Collection of demos and test programs for OpenGL and Mesa](https://github.com/mirror/mesa-demos)
+      microsoft-edge
       neovide
       unstable.neovim
       nerdfix
@@ -209,6 +210,7 @@ in
       file # Provides the core `file` utility binary
       fortune
       gemini-cli
+      google-chrome
       git
       gh # GitHub official CLI engine
       ghostty

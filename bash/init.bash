@@ -492,6 +492,10 @@ if [ -f $DOTFILES/bash/vscode.bash ]; then
     source $DOTFILES/bash/vscode.bash
 fi
 
+if [ -f "$DOTFILES"/bash/utils.bash ]; then
+    source "$DOTFILES"/bash/utils.bash
+fi
+
 # mount Google Drive
 mount_drive "/mnt/g" "G:"
 
