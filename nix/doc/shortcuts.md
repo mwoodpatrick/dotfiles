@@ -1,4 +1,8 @@
 To pin a WSL-2 GUI app (such as Firefox on NixOS) to both your Windows 11 **Start menu** and **taskbar** without a flashing console window or a second taskbar icon—create a shortcut in your personal Start menu folder using a headless launcher, then make sure WSLg can find the app's icon.
+``bash`
+
+ls "/mnt/c/Users/mlwp/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/NixOS"
+```
 
 ### 1. Create a Pinnable Shortcut in Your Start Menu Folder
 
@@ -9,6 +13,7 @@ Windows 11 hides the **Pin to taskbar** option unless a shortcut's target begins
 3. In the **Type the location of the item** field, enter the headless command so no extra console window pops up on the taskbar:
 ```text
 C:\Windows\System32\conhost.exe --headless C:\Windows\System32\wsl.exe -d NixOS -- firefox
+```
 ```
 ```
 
@@ -25,7 +30,7 @@ Windows shortcuts require a `.ico` file rather than a `.png` or `.svg`.
 
 * **If the app is also installed on Windows** (e.g., Firefox): Right-click your shortcut → **Properties** → **Shortcut** tab → **Change Icon…** → paste `C:\Program Files\Mozilla Firefox\firefox.exe` to load the embedded icon directly.
 * **Otherwise, convert the Linux PNG icon to `.ico` inside WSL:**
-1. Locate the PNG (on NixOS/Home Manager, check `/etc/profiles/per-user/$USER/share/icons` or `/run/current-system/sw/share/icons`).
+1. Locate the PNG (on NixOS/Home Manager 
 2. Convert it with ImageMagick and save it to a permanent Windows folder (such as `C:\Users\<YourUsername>\Pictures\Icons\`):
 ```bash
 WIN_USER=$(cmd.exe /c "echo %USERNAME%" 2>/dev/null | tr -d '\r')
@@ -59,7 +64,7 @@ nix shell nixpkgs#imagemagick -c magick \
 
 Even when your shortcut displays the right icon, the running window on the taskbar is managed by **WSLg**, which looks for the app's `.desktop` file and `Icon=` path. If the running app shows a default generic icon:
 
-0. Find the desktop file and icons associated with an app using 
+1. Find the desktop file and icons associated with an app using find_app_assets e.g.
 ```bash
 find_app_assets virt-manager
 ```
