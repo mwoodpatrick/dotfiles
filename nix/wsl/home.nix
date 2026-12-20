@@ -107,6 +107,22 @@ in
         "x-scheme-handler/unknown" = browser;
       };
     };
+
+    desktopEntries = {
+      firefox = {
+        name = "Firefox";
+        exec = "firefox --name firefox %U";
+        icon = "${pkgs.firefox}/share/icons/hicolor/128x128/apps/firefox.png";
+        terminal = false;
+        categories = [
+          "Network"
+          "WebBrowser"
+        ];
+        settings = {
+          StartupWMClass = "firefox";
+        };
+      };
+    };
   };
 
   # (Optional) Declare the GTK icon theme if using GTK/GNOME apps

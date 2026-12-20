@@ -103,4 +103,138 @@ To convert an apps icon file from png into ico use
 create_icon /usr/share/icons/hicolor/256x256/apps/virt-manager.png
 ```
 
+From WSL, you can create a Windows 11 shortcut (`.lnk` file) in Bash by invoking PowerShell's `WScript.Shell` COM object through `powershell.exe`. Using `C:\Windows\System32\conhost.exe --headless` as the target also ensures WSL GUI apps launch without a flashing console window and remain pinnable to the Windows 11 taskbar.
 
+Here is a reusable Bash script that handles desktop or Start Menu placement, optional `.ico` icons, and headless WSL launching.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Defaults
+LOCATION="startmenu"   # "desktop" or "startmenu"
+ICON_PATH=""
+WORKDIR=""
+DISTRO="${WSL_DISTRO_NAME:-NixOS}"
+
+usage() {
+  cat << 'EOF'
+Usage: mkwinshortcut [options] <name> <target_or_linux_cmd>
+
+Options:
+  -d, --desktop         Save to Windows Desktop instead of Start Menu Programs
+  -s, --startmenu       Save to personal Start Menu Programs (default, searchable & pinnable)
+  -i, --icon <path>     Path to a .ico (or .exe/.dll) icon (WSL or Windows path)
+  -w, --workdir <path>  Working directory (Windows path)
+  -D, --distro <name>   WSL distro name for --wsl mode (default: current distro)
+  --wsl                 Wrap target as a headless WSL-2 GUI command
+  -h, --help            Show this help message
+
+Examples:
+  # Headless WSL-2 app in Start Menu with custom icon:
+  mkwinshortcut --wsl -i "$HOME/icons/firefox.ico" "Firefox (NixOS)" "firefox"
+
+  # Direct Windows executable on Desktop:
+  mkwinshortcut -d "Notepad" 'C:\Windows\System32\notepad.exe'
+EOF
+  exit "${1:-0}"
+}
+
+WSL_MODE=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -d|--desktop)   LOCATION="desktop"; shift ;;
+    -s|--startmenu) LOCATION="startmenu"; shift ;;
+    -i|--icon)      ICON_PATH="$2"; shift 2 ;;
+    -w|--workdir)   WORKDIR="$2"; shift 2 ;;
+    -D|--distro)    DISTRO="$2"; shift 2 ;;
+    --wsl)          WSL_MODE=1; shift ;;
+    -h|--help)      usage 0 ;;
+    --)             shift; break ;;
+    -*)             echo "Unknown option: $1" >&2; usage 1 ;;
+    *)              break ;;
+  esac
+done
+
+if [[ $# -lt 2 ]]; then
+  echo "Error: <name> and <target> are required." >&2
+  usage 1
+fi
+
+SHORTCUT_NAME="$1"
+TARGET_INPUT="$2"
+
+# Resolve Windows target folder
+if [[ "$LOCATION" == "desktop" ]]; then
+  FOLDER_PS='[Environment]::GetFolderPath("Desktop")'
+else
+  FOLDER_PS='[Environment]::GetFolderPath("Programs")'
+fi
+
+# Build TargetPath and Arguments
+if [[ "$WSL_MODE" -eq 1 ]]; then
+  TARGET_WIN='C:\Windows\System32\conhost.exe'
+  ARGS_WIN="--headless C:\\Windows\\System32\\wsl.exe -d ${DISTRO} -- ${TARGET_INPUT}"
+else
+  # If a WSL path was passed for a Windows binary, convert it
+  if [[ "$TARGET_INPUT" == /* && -e "$TARGET_INPUT" ]]; then
+    TARGET_WIN="$(wslpath -w "$TARGET_INPUT")"
+  else
+    TARGET_WIN="$TARGET_INPUT"
+  fi
+  ARGS_WIN=""
+fi
+
+# Convert icon path if given as a Linux/WSL path
+ICON_WIN=""
+if [[ -n "$ICON_PATH" ]]; then
+  if [[ "$ICON_PATH" == /* && -e "$ICON_PATH" ]]; then
+    ICON_WIN="$(wslpath -w "$ICON_PATH")"
+  else
+    ICON_WIN="$ICON_PATH"
+  fi
+fi
+
+# Escape single quotes for PowerShell single-quoted strings
+ps_esc() { printf '%s' "$1" | sed "s/'/''/g"; }
+
+NAME_PS="$(ps_esc "$SHORTCUT_NAME")"
+TARGET_PS="$(ps_esc "$TARGET_WIN")"
+ARGS_PS="$(ps_esc "$ARGS_WIN")"
+ICON_PS="$(ps_esc "$ICON_WIN")"
+WORKDIR_PS="$(ps_esc "$WORKDIR")"
+
+powershell.exe -NoProfile -NonInteractive -Command "
+  \$dir = ${FOLDER_PS};
+  \$lnkPath = Join-Path \$dir '${NAME_PS}.lnk';
+  \$ws = New-Object -ComObject WScript.Shell;
+  \$s = \$ws.CreateShortcut(\$lnkPath);
+  \$s.TargetPath = '${TARGET_PS}';
+  if ('${ARGS_PS}' -ne '') { \$s.Arguments = '${ARGS_PS}' };
+  if ('${ICON_PS}' -ne '') { \$s.IconLocation = '${ICON_PS}' };
+  if ('${WORKDIR_PS}' -ne '') { \$s.WorkingDirectory = '${WORKDIR_PS}' };
+  \$s.Save();
+  Write-Host \"Created: \$lnkPath\";
+"
+
+```
+
+### Usage Tips
+
+* **Save & make executable:** Save it as `~/.local/bin/mkwinshortcut` and run `chmod +x ~/.local/bin/mkwinshortcut`.
+* **Start Menu vs. Desktop:** The default `--startmenu` mode saves to `shell:programs` (`AppData\Roaming\Microsoft\Windows\Start Menu\Programs`), making the shortcut immediately searchable in Windows Search and eligible to pin to Start or the taskbar.
+
+
+* **Converting `.png` icons to `.ico`:** Windows shortcuts require `.ico` (or `.exe`/`.dll`) files. You can convert one inside NixOS beforehand with ImageMagick:
+
+
+```bash
+nix shell nixpkgs#imagemagick -c magick icon.png -define icon:auto-resize=256,128,64,48,32,16 icon.ico
+
+```
+
+
+(If you hit a PNG decode delegate error with ImageMagick, use `python3Packages.pillow` or `ffmpeg` instead.)
+
+
+* **Note on `--wsl` icons:** Keep your `.ico` file on the Windows filesystem (e.g., `/mnt/c/Users/<YourWindowsUser>/Pictures/Icons/`) rather than inside the WSL Linux filesystem so Windows Explorer can always load it even when WSL is stopped.
