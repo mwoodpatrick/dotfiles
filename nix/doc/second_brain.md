@@ -524,3 +524,190 @@ theorem pythagoras_algebra (a b c : ℝ)
 | **Typed & Mirrored Links** | Declare relationship edges in `links:` (e.g., `rel: proves`, `rel: imports`) and mirror them in Markdown prose links so non-AI readers can traverse them. |
 | **Evidence & Provenance** | Add `checker: lean4-kernel` and note dependencies (`Mathlib`) in the provenance block. The Lean kernel's compilation log serves as machine-verifiable proof evidence. |
 | **Federation Manifest** | Include a root `manifest.ai-xf.yaml` at your Lake project root alongside `lakefile.toml` to declare your namespace and exported theorem nodes. |
+
+
+
+
+Building a **second brain** based on **Verso** (Lean 4's documentation and literate programming framework) turns your personal knowledge base into a compiler-checked, version-controlled repository of prose, graphics, and executable/verified code.
+
+Because Verso files are standard `.lean` source files using `#doc` / Verso syntax inside a Lake project, you can treat your second brain like a software repository—combining long-form narrative notes with verified code, specs, and cross-references.
+
+### 1. Why Verso Fits a Second Brain
+
+* **Zero Bitrot for Technical & Formal Notes:** Code snippets, definitions, and proofs embedded in ````lean` blocks are statically checked by the Lean compiler when you build, so your notes never fall out of sync with the underlying code or math.
+
+
+* **Multi-Genre Output:** Verso supports multiple genres—websites/blogs, reference manuals, textbooks/course notes, and mathematical blueprints—allowing you to compile the same knowledge base into a searchable HTML site with inline proof states, hovers, and embedded graphics.
+
+
+* **Literate + Spec-Driven Structure:** You can blend *Spec-Driven Design* (defining contracts, invariants, or Lean type signatures first) with *Literate Programming* (narrative prose explaining the *how* and *why*) inside a single source of truth.
+
+
+
+---
+
+### 2. Recommended Repository Architecture
+
+Keep your Verso second brain in a Git-tracked Lake project so every note, proof, and spec is versioned cleanly:
+
+```text
+second-brain/
+├── lakefile.toml            # Declares verso dependency & build targets
+├── AGENTS.md                # Concise steering rules & invariants for AI agents
+├── Brain.lean               # Root #doc entry point / index (table of contents)
+├── Brain/
+│   ├── Concepts/            # Evergreen conceptual notes & mental models
+│   ├── Proofs/              # Formalized theorems, exercises, & verified snippets
+│   ├── Specs/               # Project constitutions, delta specs, & ADRs
+│   └── Journal/             # Chronological logs, experiments, & drafts
+└── static/                  # Images, diagrams, & custom assets
+
+```
+
+* **Modularization:** Each `.lean` file under `Brain/` acts as an atomic note or chapter imported into `Brain.lean` (or a section index), giving you native module-level includes and type-checked cross-references without relying on fragile Markdown preprocessor hacks.
+
+
+* **Human vs. Agent Docs:** Keep `README.md` strictly as a human quickstart (how to run `lake build`), while `AGENTS.md` stores concise invariants for coding agents.
+
+
+
+---
+
+### 3. Authoring & Editing Workflow in Neovim
+
+Since Verso documents use the `.lean` extension, Neovim detects them as `filetype=lean` automatically and gives you full IDE tooling via **lean.nvim**:
+
+* **LSP & Infoview:** Live diagnostics, go-to-definition, syntax elaboration, and tactic-state feedback work inside `#doc` prose and embedded ````lean` blocks just like standard Lean files.
+
+
+* **Unicode Abbreviations:** Backslash abbreviations (`\to`, `\forall`, `\lam`, `\N`, etc.) work identically in Insert mode inside both prose and code.
+
+
+* **Prose Ergonomics:** Enable soft-wrapping for comfortable long-form writing in Lean buffers:
+```lua
+vim.opt_local.wrap = true
+vim.opt_local.linebreak = true
+
+```
+
+
+
+
+
+* **Building & Previewing:** Run `:!lake build` (or your project's Verso generator command) directly from Neovim to compile the HTML site and verify every embedded Lean snippet.
+
+
+
+---
+
+### 4. Integrating AI Agents (OpenCode / CodeCompanion)
+
+* **Build/Fix Loops:** Delegate `lake build` and diagnostic repair loops to an **OpenCode ACP** adapter in `codecompanion.nvim` (`<leader>ac`) so the agent automatically inherits your active Nix/direnv toolchain.
+
+
+* **Inline Edits & Proof Fills:** Highlight a note or an exercise block containing `sorry` and run inline edit/proof workflows (`<leader>ai` / `<leader>ap`) without leaving the buffer.
+
+
+* **Coexisting with Trilium (Optional):** If you still want quick mobile capture or unstructured scratchpads in Trilium, you can connect OpenCode to Trilium via MCP/ETAPI to pull raw notes in and refine them into permanent, compiler-checked Verso `.lean` pages.
+
+
+
+Are you planning to build this second brain primarily for **formal math/Lean 4 notes**, or as a **general technical knowledge base** (mixing Nix/Neovim configs, architecture specs, and prose)?
+
+
+A mixed Verso second brain covering **math proofs, formal specifications, invariants, and software verification** works best when you treat it as a **multi-layered Lean 4 monorepo** where specs, proofs, verified implementations, and explanatory prose all live under a single Lake build.
+
+Instead of separating your wiki from your proofs, every architectural decision, invariant, or theorem is elaborator-checked when you build your docs.
+
+---
+
+### 1. Repository Layout (Separating Concerns Cleanly)
+
+Organize your `.lean` modules so your executable code, abstract specs, and narrative notes can import one another without circular dependencies:
+
+```text
+second-brain/
+├── lakefile.toml               # Declares Verso, Mathlib (optional), & build targets
+├── AGENTS.md                   # Invariants, Lean conventions, & build commands for AI agents
+├── flake.nix                   # Nix devShell (Lean, Lake, elan, OpenCode)
+├── Brain.lean                  # Root Verso #doc entry point (site/book index)
+├── Brain/
+│   ├── Specs/                  # Abstract models, state machines, contracts, & ADRs
+│   │   ├── Invariants.lean     # Cross-cutting properties & safety/liveness definitions
+│   │   └── WaylandWindow.lean  # Example: state-machine spec for compositor surfaces
+│   ├── Math/                   # Pure math notes, definitions, & formalized theorems
+│   │   ├── OrderTheory.lean
+│   │   └── CategoryNotes.lean
+│   ├── Verification/           # Refinement proofs, Hoare-style specs, & verified code
+│   │   └── RingBuffer.lean     # Implementation + proofs that it preserves its invariants
+│   └── Systems/                # General tech notes (NixOS, Neovim, Wayland, shell/ops)
+│       └── NixDevEnv.lean      # Literate notes with fenced shell/nix blocks
+└── static/                     # Diagrams, SVGs, & custom CSS
+
+```
+
+* **Why split `Specs/`, `Math/`, and `Verification/`?** `Verification/` files can import from `Specs/` and `Math/` to prove that a concrete implementation refines an abstract specification, while `Brain.lean` (your Verso site) pulls prose and interactive proof states from all of them.
+* **No dead code in notes:** General technical notes under `Systems/` can use standard fenced blocks (````nix`, ````bash`, ````lua`) alongside prose, while formal pages use checked ````lean` blocks.
+
+---
+
+### 2. Core Pattern: Spec + Invariant + Proof + Prose in One File
+
+Inside a Verso document, you can use Lean's `#doc` genre syntax so the narrative prose and the formal artifacts live side-by-side and stay synchronized:
+
+```lean
+import VersoManual
+open Verso.Genre Manual
+
+#doc (Manual) "Bounded Queue Specification & Invariants" =>
+
+%%%
+tag := "bounded-queue"
+%%%
+
+A bounded FIFO queue maintains two primary invariants: its length never exceeds
+capacity, and `dequeue` preserves element ordering.
+
+```lean
+structure BoundedQueue (α : Type) (cap : Nat) where
+  items : List α
+  valid_len : items.length ≤ cap
+
+def BoundedQueue.enqueue {α : Type} {cap : Nat}
+    (q : BoundedQueue α cap) (x : α) (h : q.items.length < cap) :
+    BoundedQueue α cap :=
+  { items := q.items ++ [x]
+    valid_len := by
+      simp [List.length_append]
+      exact h }
+
+theorem enqueue_preserves_size {α : Type} {cap : Nat}
+    (q : BoundedQueue α cap) (x : α) (h : q.items.length < cap) :
+    (q.enqueue x h).items.length = q.items.length + 1 := by
+  simp [BoundedQueue.enqueue, List.length_append]
+
+```
+
+```
+
+* **Dependent Types as Invariants:** Encoding `valid_len : items.length ≤ cap` directly in the structure turns your documentation's invariants into proof obligations that the compiler enforces on every state transition.
+* **Interactive Proof States:** When Verso compiles to HTML, readers get hoverable types, syntax highlighting, and expandable tactic/infoview states at each proof step.
+
+---
+
+### 3. Handling `sorry` and Work-in-Progress Notes
+In a personal second brain, you will often draft a formal specification or theorem statement before proving every lemma.
+* **Allow `sorry` during exploration:** Lean will compile with warnings, letting you build your Verso site while leaving placeholders for future proof sessions.
+* **Track open obligations:** Use a lightweight convention (e.g., a tag or comment like `-- TODO(proof):` or a `make` / `lake` check script that greps for `sorry` in `Brain/Verification/`) so you can distinguish **finished verified modules** from **draft specifications**.
+* **Fast iteration with AI agents:** In Neovim, you can highlight a `sorry` block and send it to `codecompanion.nvim` inline for tactic suggestions, or use an ACP agent (like `opencode acp`) to run `lake build` and iterate on compiler errors inside your active Nix/direnv shell[cite: 3].
+
+---
+
+### 4. Practical Next Steps to Initialize It
+1. **Scaffold the Lake project:** Create a directory with `lakefile.toml` pinning Lean 4 and `verso` (and `mathlib` only if your math notes need it, since Mathlib increases build times/cache size).
+2. **Add a minimal `flake.nix` + `.envrc`:** Use `use flake` (with `.direnv/` gitignored) so `lean.nvim` and any AI agent automatically inherit the exact toolchain[cite: 6].
+3. **Seed `AGENTS.md`:** Write 5–10 lines specifying your directory conventions, whether `sorry` is allowed in `Specs/` vs. `Verification/`, and the exact `lake build` command to verify changes.
+
+Would you like a minimal starter **`lakefile.toml` + `Brain.lean`** template to spin this up, or a workflow for migrating existing Markdown notes into Verso `.lean` pages?
+
+```
