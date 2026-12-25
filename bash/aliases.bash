@@ -20,7 +20,6 @@ alias demangle='c++filt'
 alias ds=dirs
 alias gimp='gimp >/dev/null 2>&1 &'
 alias gityank='git diff --staged | win32yank.exe  -i'
-alias git-update='git submodule update --remote --merge'
 alias h=history
 alias ht='history | tail -50'
 alias hl='history | less'
@@ -51,6 +50,11 @@ alias nix-switch-debug='sudo nixos-rebuild switch --flake $NIXOS_CONFIG_ROOT --s
 alias nix-boot='sudo nixos-rebuild boot --flake $NIXOS_CONFIG_ROOT'
 alias nix-check='nix flake check $NIXOS_CONFIG_ROOT'
 alias nix-generations='sudo nixos-rebuild list-generations'
+
+function git-update() {
+    git pull --recurse-submodules &&
+    git submodule update --init --recursive
+}
 
 function nix-gc() {
     sudo nix-collect-garbage --delete-older-than 1d
