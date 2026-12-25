@@ -1,0 +1,10 @@
+name = "second-brain"
+version = "0.1.0"
+defaultTargets = ["second-brain"]
+
+[[lean_lib]]
+name = "SecondBrain"
+
+[[lean_exe]]
+name = "second-brain"
+root = "Main"

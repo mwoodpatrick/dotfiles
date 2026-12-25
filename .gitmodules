@@ -11,3 +11,4 @@
 [submodule "lean/verso-templates"]
 	path = lean/verso-templates
 	url = git@github.com:mwoodpatrick/verso-templates.git
+	branch = dev
