@@ -496,6 +496,10 @@ if [ -f "$DOTFILES"/bash/utils.bash ]; then
     source "$DOTFILES"/bash/utils.bash
 fi
 
+if [ -f "$DOTFILES"/bash/lean.bash ]; then
+    source "$DOTFILES"/bash/lean.bash
+fi
+
 # mount Google Drive
 mount_drive "/mnt/g" "G:"
 

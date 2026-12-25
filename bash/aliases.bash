@@ -20,6 +20,7 @@ alias demangle='c++filt'
 alias ds=dirs
 alias gimp='gimp >/dev/null 2>&1 &'
 alias gityank='git diff --staged | win32yank.exe  -i'
+alias git-update='git submodule update --remote --merge'
 alias h=history
 alias ht='history | tail -50'
 alias hl='history | less'
@@ -128,50 +129,6 @@ function mount_drive {
         sudo mount -t drvfs "$DRIVE" "$MOUNT_POINT"
         echo "Mounted $DRIVE at $MOUNT_POINT."
     fi
-}
-
-function lean_update {
-    (
-        local project=${1:-my_lean_project}
-        echo "Updating project: $project"
-        set -e # Exit immediately on error
-        nix-switch
-        echo "==> Active Lake version:"
-        lake --version
-        # Navigate to project
-        cd $GIT_ROOT/$project || return 1
-        echo -n "==> Previous toolchain: "
-        cat lean-toolchain
-        echo "==> Fetching latest toolchain from Mathlib master..."
-        curl -s -o lean-toolchain https://raw.githubusercontent.com/leanprover-community/mathlib4/master/lean-toolchain
-        NEW_TOOLCHAIN=$(tr -d ' \r\n' <lean-toolchain)
-        echo "==> Updated toolchain: $NEW_TOOLCHAIN"
-        # Extract clean tag (e.g., 'v4.35.0-rc4' from 'leanprover/lean4:v4.35.0-rc4')
-        VERSO_TAG="${NEW_TOOLCHAIN#*:}"
-        # Auto-update Verso's rev in lakefile.toml if present
-        if [ -f "lakefile.toml" ]; then
-            echo "==> Syncing Verso rev to '$VERSO_TAG' in lakefile.toml..."
-            sed -i -E "/name = [\"']verso[\"']/,/rev =/ s/rev = \".*\"/rev = \"${VERSO_TAG}\"/" lakefile.toml
-        fi
-        # Clean old manifests, build directories, and stale branch refs
-        echo "==> Cleaning stale package caches and manifests..."
-        rm -rf lake-manifest.json .lake/packages/verso .lake/packages/subverso .lake/build
-
-        # Export NixOS SSL bundle for Lake / curl downloads
-        export SSL_CERT_FILE="/etc/ssl/certs/ca-bundle.crt"
-
-        echo "==> Resolving dependencies..."
-        lake update
-
-        echo "==> Fetching precompiled Mathlib olean caches..."
-        lake exe cache get
-
-        echo "==> Building project..."
-        lake build
-
-        set +e
-        echo "==> Update complete!"
-    )
 }
 
 # list extern symbols
