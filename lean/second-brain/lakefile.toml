@@ -1,10 +1,28 @@
 name = "second-brain"
 version = "0.1.0"
-defaultTargets = ["second-brain"]
+defaultTargets = ["brain-site"]
 
+
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso.git"
+rev = "main"
+
+# Core library containing Brain.lean, Brain/AIXF.lean, and all note modules
 [[lean_lib]]
-name = "SecondBrain"
+name = "Brain"
+roots = ["Brain"]
+
+# Builds the interactive HTML Verso site from Brain.lean
+# name = "second-brain"
+# root = "Main"
 
 [[lean_exe]]
-name = "second-brain"
+name = "brain-site"
 root = "Main"
+
+# Optional: Executable that walks the elaborated Verso AST and emits
+# AI-XF v0.6 / OKF v0.3 Markdown files + index.md into dist/okf/
+[[lean_exe]]
+name = "okf"
+root = "Tools.ExportOKF"
