@@ -8,3 +8,6 @@
 [submodule "lean/mathematics_in_lean"]
 	path = lean/mathematics_in_lean
 	url = git@github.com:mwoodpatrick/mathematics_in_lean.git
+[submodule "lean/verso-templates"]
+	path = lean/verso-templates
+	url = git@github.com:mwoodpatrick/verso-templates.git
