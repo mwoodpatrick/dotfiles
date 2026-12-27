@@ -16,10 +16,10 @@ def metaTrustExpiry : Brain.AIXF.Metadata := {
     { rel := LinkRel.dependsOn, target := "urn:ai-xf:concept:okf-bundle-spec" },
     { rel := LinkRel.replaces,  target := "urn:ai-xf:concept:static-verification-note" }
   ]
-  created := "2026-11-12T09:00:00Z"
-  updated := "2026-12-20T14:30:00Z"
+  created := zoned("2026-12-27T00:04:31[America/Los_Angeles]")
+  updated := zoned("2026-12-27T00:04:31[America/Los_Angeles]")
   reviewedBy := Actor.human "mwoodpatrick"
-  expiresAt := some "2027-06-20T00:00:00Z"
+  expiresAt := some (zoned("2027-06-20T00:00:00[America/Los_Angeles]"))
   sources := ["https://okf.md/tools/"]
 }
 

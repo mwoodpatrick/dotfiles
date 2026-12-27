@@ -1,4 +1,6 @@
--- Brain/AIXF.lean
+-- MetaData for my Lean wiki
+import Std.Time
+open Std.Time
 namespace Brain.AIXF
 
 inductive DocType where
@@ -32,17 +34,56 @@ structure TypedLink where
   target : String
   deriving Repr
 
+  -- ∀ ℕ ℂ ℚ ∃ 
+
 structure Metadata where
   type       : DocType
   status     : DocStatus
   id         : String
   aliases    : List String := []
   links      : List TypedLink := []
-  created    : String
-  updated    : String
+  created    : IO DateTime
+  updated    : IO DateTime
   reviewedBy : Actor
-  expiresAt  : Option String := none
+  expiresAt  : Option (IO DateTime) := none
   sources    : List String := []
-  deriving Repr
+
+-- Allow times to use named time zone's 
+-- Lean looks up the tz database at runtime
+instance : Repr Metadata where
+  reprPrec m _ :=
+    let expiresRepr := match m.expiresAt with
+      | none   => "none"
+      | some _ => "some <IO DateTime>"
+    "{"
+      ++ " type := " ++ repr m.type
+      ++ ", status := " ++ repr m.status
+      ++ ", id := " ++ repr m.id
+      ++ ", aliases := " ++ repr m.aliases
+      ++ ", links := " ++ repr m.links
+      ++ ", created := <IO DateTime>"
+      ++ ", updated := <IO DateTime>"
+      ++ ", reviewedBy := " ++ repr m.reviewedBy
+      ++ ", expiresAt := " ++ expiresRepr
+      ++ ", sources := " ++ repr m.sources
+      ++ " }"
+
+-- Allow #eval to print the actual resolved timestamps
+def Metadata.show (m : Metadata) : IO String := do
+  let created ← m.created
+  let updated ← m.updated
+  let expiresStr ← match m.expiresAt with
+    | none     => pure "none"
+    | some act => pure s!"some ({toString (← act)})"
+  return s!"\{ type := {repr m.type}"
+    ++ s!", status := {repr m.status}"
+    ++ s!", id := {repr m.id}"
+    ++ s!", aliases := {repr m.aliases}"
+    ++ s!", links := {repr m.links}"
+    ++ s!", created := {toString created}"
+    ++ s!", updated := {toString updated}"
+    ++ s!", reviewedBy := {repr m.reviewedBy}"
+    ++ s!", expiresAt := {expiresStr}"
+    ++ s!", sources := {repr m.sources} }"
 
 end Brain.AIXF

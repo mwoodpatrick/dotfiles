@@ -16,8 +16,8 @@ def metaRoot : Brain.AIXF.Metadata := {
   status     := DocStatus.stable
   id         := "urn:ai-xf:spec:second-brain-root"
   aliases    := ["root", "table-of-contents"]
-  created    := "2026-12-01T00:00:00Z"
-  updated    := "2026-12-25T07:54:00Z"
+  created    := zoned("2026-12-27T00:04:31[America/Los_Angeles]")
+  updated    := zoned("2026-12-27T00:04:31[America/Los_Angeles]")
   reviewedBy := Actor.human "mwoodpatrick"
 }
 
