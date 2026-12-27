@@ -1,2 +1,6 @@
-/.lake
-/.out
+# Lake build artifacts and fetched packages
+.lake/
+
+# Generated Markdown exports from Verso
+out/md/
+out
