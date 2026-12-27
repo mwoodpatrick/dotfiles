@@ -26,3 +26,7 @@ root = "Main"
 [[lean_exe]]
 name = "okf"
 root = "Tools.ExportOKF"
+
+[[lean_exe]]
+name = "export-md"
+root = "ExportMd"

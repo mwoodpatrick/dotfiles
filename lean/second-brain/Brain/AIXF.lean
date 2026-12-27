@@ -86,4 +86,44 @@ def Metadata.show (m : Metadata) : IO String := do
     ++ s!", expiresAt := {expiresStr}"
     ++ s!", sources := {repr m.sources} }"
 
+def DocType.toYaml : DocType → String
+  | .concept  => "concept"
+  | .spec     => "spec"
+  | .proof    => "proof"
+  | .playbook => "playbook"
+  | .journal  => "journal"
+
+def DocStatus.toYaml : DocStatus → String
+  | .draft      => "draft"
+  | .stable     => "stable"
+  | .deprecated => "deprecated"
+
+def LinkRel.toYaml : LinkRel → String
+  | .dependsOn   => "depends_on"
+  | .replaces    => "replaces"
+  | .contradicts => "contradicts"
+  | .cites       => "cites"
+
+def Actor.toYaml : Actor → String
+  | .human name   => s!"human:{name}"
+  | .process name => s!"process:{name}"
+
+def Metadata.toYaml (m : Metadata) (title : String) : IO String := do
+  let created ← m.created
+  let updated ← m.updated
+  let expiresLine ← match m.expiresAt with
+    | none     => pure ""
+    | some act => pure s!"\n  expires_at: \"{toString (← act)}\""
+  let aliasesBlock :=
+    if m.aliases.isEmpty then ""
+    else "\naliases:\n" ++ (m.aliases.map (s!"  - {·}") |> String.intercalate "\n")
+  let linksBlock :=
+    if m.links.isEmpty then ""
+    else "\nlinks:\n" ++ (m.links.map (fun l =>
+      s!"  - rel: {l.rel.toYaml}\n    target: \"{l.target}\"") |> String.intercalate "\n")
+  let sourcesBlock :=
+    if m.sources.isEmpty then ""
+    else "\n  sources:\n" ++ (m.sources.map (s!"    - \"{·}\"") |> String.intercalate "\n")
+  return s!"---\ntype: {m.type.toYaml}\nstatus: {m.status.toYaml}\nid: \"{m.id}\"\ntitle: \"{title}\"{aliasesBlock}{linksBlock}\nprovenance:\n  created: \"{toString created}\"\n  updated: \"{toString updated}\"\n  reviewed_by: \"{m.reviewedBy.toYaml}\"{expiresLine}{sourcesBlock}\n---\n\n"
+
 end Brain.AIXF

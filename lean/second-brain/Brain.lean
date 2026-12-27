@@ -31,7 +31,7 @@ def metaRoot : Brain.AIXF.Metadata := {
 -- # Journal
 -- {include 2 Brain.Journal.Log2026_12}
 
-#doc (Manual) "Second Brain" =>
+#doc (Manual) "Brain" =>
 %%%
 tag := "index"
 %%%
