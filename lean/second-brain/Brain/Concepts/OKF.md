@@ -1,6 +1,6 @@
 # OKF
 
-**OKF** (Open Knowledge Format) and **AI-XF** (AI eXchange Format) are companion specifications for packaging human- and AI-readable knowledge as plain-text Markdown files with structured YAML frontmatter.
+**OKF** (Open Knowledge Format) and **AI-XF** (AI eXchange Format) are companion specifications that build on Andrej Karpathy’s [LLM-wiki pattern](https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing) to package human- and AI-readable knowledge as plain-text Markdown files with structured YAML frontmatter and referenced in [AGENTS.md](AGENTS.md)
 
 ---
 

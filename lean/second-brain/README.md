@@ -3,7 +3,8 @@
 A Git-tracked knowledge base of [pandoc markdown](Brain/Concepts/Markdown.md) and [Lean](Brain/Concepts/Lean.md) files (using Verso) combining narrative notes with verified code, specs, and cross-references. 
 The knowledge base follows the [Zettelkasten](Brain/Concepts/Zettelkasten.md) methodology where each file 
 contain only one single, self-contained idea. The start of each files contains
-meta data based on Open Knowledge Format (OKF) with additional information defined by [AI-XF](Brain/Concepts/AI-XF.md).
+meta data based on [Open Knowledge Format (OKF)](Brain/Concepts/OKF.md) with additional information defined by [AI-XF](Brain/Concepts/AI-XF.md). The knowledge base is referenced in [AGENTS.md](Brain/Concepts/AGENTS.md) so that both humans & AI agents have a clear understanding of the repository what it provides, the concepts it 
+models, the relationships between concepts and the conventions it implements.
 
 ## Prerequisites
 
