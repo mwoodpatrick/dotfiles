@@ -84,7 +84,12 @@ Here are the primary official references, repositories, and books for programmin
 * **Verso** (`verso.lean-lang.org`) & **doc-gen4** — Lean's native documentation tooling: Verso for literate programming, books, and manuals with compiler-checked snippets, and doc-gen4 for generating searchable HTML API documentation.
 * **CS99: Functional Programming and Theorem Proving in Lean 4** ([web.stanford.edu/class/cs99/lecture/introduction/](https://web.stanford.edu/class/cs99/lecture/introduction/)) — Stanford University Centaur Lab's course lectures covering Lean 4 from functional programming basics through theorem proving and tactics.
 
+* **[Learning Lean 4 With Examples](https://leanpub.com/read/learninglean4/little-bits-of-lean-4)** Fourteen small programs: classic AI, symbolic math, LLMs, and the web. Each one is a single file.
+
+* **[Lean 4 Experiments](https://github.com/mark-watson/lean4)** Lean 4 self-contained example programs 
+
 If you're looking for references on a specific area—such as **metaprogramming / custom tactics**, **Lake build configuration**, **Mathlib APIs**, or **Verso**—let me know and I can point you to the exact modules or chapters.
+
 ## [The Curry–Howard correspondence](https://gemini.google.com/app/f91411bd92937099)
 
 The Curry–Howard correspondence produces such natural rules of logic because **constructive logic and functional programming are actually two ways of describing the exact same thing**: how to build and transform evidence.

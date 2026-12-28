@@ -1,6 +1,6 @@
 # second-brain
 
-A Git-tracked knowledge base of [markdown](https://medium.com/@yugenelee/the-ultimate-markdown-cheat-sheet-for-the-ai-era-15a8d12de439) and [Lean](Brain/Concepts/Lean.md) files (using Verso) combining narrative notes with verified code, specs, and cross-references. 
+A Git-tracked knowledge base of [pandoc markdown](Brain/Concepts/Markdown.md) and [Lean](Brain/Concepts/Lean.md) files (using Verso) combining narrative notes with verified code, specs, and cross-references. 
 The knowledge base follows the [Zettelkasten](Brain/Concepts/Zettelkasten.md) methodology where each file 
 contain only one single, self-contained idea. The start of each files contains
 meta data based on Open Knowledge Format (OKF) with additional information defined by [AI-XF](Brain/Concepts/AI-XF.md).
