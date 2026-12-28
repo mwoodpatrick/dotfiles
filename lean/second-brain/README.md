@@ -1,11 +1,14 @@
 # second-brain
 
-A compiler-checked, Git-tracked Lean 4 + Verso knowledge base combining narrative notes with verified code, specs, and cross-references[cite: 6].
+A Git-tracked knowledge base of [markdown](https://medium.com/@yugenelee/the-ultimate-markdown-cheat-sheet-for-the-ai-era-15a8d12de439) and [Lean](Brain/Concepts/Lean.md) files (using Verso) combining narrative notes with verified code, specs, and cross-references. 
+The knowledge base follows the [Zettelkasten](Brain/Concepts/Zettelkasten.md) methodology where each file 
+contain only one single, self-contained idea. The start of each files contains
+meta data based on Open Knowledge Format (OKF) with additional information defined by [AI-XF](Brain/Concepts/AI-XF.md).
 
 ## Prerequisites
 
 - **Lean 4 / elan** (toolchain pinned in `lean-toolchain`, currently `v4.38.0-rc2`)
-- **Neovim + `lean.nvim`** (recommended for authoring, live diagnostics, and Unicode abbreviations)[cite: 6]
+- **Neovim + `lean.nvim`** (recommended for authoring, live diagnostics, and Unicode abbreviations)
 
 ## Quickstart
 
@@ -97,7 +100,7 @@ Because Verso notes use the `.lean` extension, Neovim detects `filetype=lean` au
 ```lua
 vim.opt_local.wrap = true
 vim.opt_local.linebreak = true
-```[cite: 6]
+```
 
 ## For AI Agents
 

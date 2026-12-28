@@ -1,0 +1,47 @@
+---
+type: System
+id: payment-service-v2
+title: Payment Service v2
+description: Event-driven replacement for the payment service.
+resource: https://internal.example.com/services/payment-v2
+tags:
+  - platform
+  - payments
+generated:
+  by: vault-exporter/1.0
+  at: 2026-08-20T09:10:00Z
+status: draft
+stale_after: 2026-11-20T00:00:00Z
+sources:
+  - id: payment-v2-hld
+    resource: https://internal.example.com/designs/payment-v2-hld
+    title: Payment v2 high-level design
+provenance:
+  confidence: medium
+  source: primary
+links:
+  - rel: supersedes
+    to: payment-service
+    note: Replaces the synchronous capture flow.
+  - rel: depends-on
+    to: orders-table
+  - rel: depends-on
+    to: data-eng/orders-events
+    note: Federation-qualified — the event stream is owned by the data engineering bundle.
+  - rel: authored-by
+    to: jane-doe
+---
+
+# Overview
+
+Payment service v2 supersedes the original [payment service](./payment-service.md)
+with an event-driven capture flow. It still depends on the
+[orders table](./orders-table.md) but consumes it asynchronously, via the
+orders event stream owned by the data engineering team's bundle.
+
+Authored by [Jane Doe](../people/jane-doe.md).
+
+# Status
+
+In build. `verified` is absent (unverified tier) until the capture
+reconciliation tests pass and a human signs off.
