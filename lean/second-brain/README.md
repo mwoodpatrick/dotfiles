@@ -2,9 +2,30 @@
 
 A Git-tracked knowledge base of [pandoc markdown](Brain/Concepts/Markdown.md) and [Lean](Brain/Concepts/Lean.md) files (using Verso) combining narrative notes with verified code, specs, and cross-references. 
 The knowledge base follows the [Zettelkasten](Brain/Concepts/Zettelkasten.md) methodology where each file 
-contain only one single, self-contained idea. The start of each files contains
-meta data based on [Open Knowledge Format (OKF)](Brain/Concepts/OKF.md) with additional information defined by [AI-XF](Brain/Concepts/AI-XF.md). The knowledge base is referenced in [AGENTS.md](Brain/Concepts/AGENTS.md) so that both humans & AI agents have a clear understanding of the repository what it provides, the concepts it 
-models, the relationships between concepts and the conventions it implements.
+contain only one single, self-contained idea/concept. The start of each files contains
+meta data based on [Open Knowledge Format (OKF)](Brain/Concepts/OKF.md) with additional information defined by [AI-XF](Brain/Concepts/AI-XF.md). 
+
+An example of the metadata for a file in Markdown format is:
+
+```yaml
+type: BigQuery Table
+title: Orders
+description: One row per completed customer order.
+resource: <https://console.cloud.google.com/bigquery?p=acme&d=sales&t=orders>
+tags: [sales, revenue]
+timestamp: 2026-05-28T14:30:00Z
+```
+
+The producer decides what types exist and what other fields each document carries, which keeps the spec [minimally opinionated](https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing).
+
+Concepts connect to each other with ordinary markdown links. A link from metrics/weekly_active_users.md to tables/orders.md turns a flat directory into a graph that captures relationships the filesystem alone cannot express. index.md files act as entry points and offer progressive disclosure. log.md files record chronological change history. Both are optional.
+The file path becomes the concept’s identity, so metrics/weekly_active_users.md is both the location and the address other documents point to.
+
+The knowledge base is referenced in [AGENTS.md](Brain/Concepts/AGENTS.md) so that both humans & AI agents have a clear understanding of the repository what it provides, the concepts it 
+models, the relationships between concepts and the conventions it implements. 
+
+An agent navigates the bundle by reading an index.md, scoping to a topic, then following links the same way you would click through a wiki. Link resolution is just path resolution, so the agent traverses deliberately rather than guessing. No SDK, no runtime, and no proprietary schema sits between the agent and the files. You can ship the whole thing as a tarball, host it in a git repo, or mount it on a filesystem.
+
 
 ## Prerequisites
 
