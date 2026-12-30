@@ -13,9 +13,26 @@ DOCX, EPUB, and more). It is based on standard Markdown but adds built-in
 extensions so you can write rich, structured documents without dropping down to
 raw HTML or LaTeX.
 
+To format and validate the Markdown files we use the rust program
+[rumdl](https://github.com/rvben/rumdl)
+
+```bash
+# After installing with Homebrew, Cargo, npm, pip, uv, or another package manager
+rumdl check .
+
+# Format files (exits 0 on success, even if unfixable violations remain)
+rumdl fmt .
+
+# Auto-fix and report unfixable violations (exits 0 if all fixed, 1 if violations remain)
+rumdl check --fix .
+
+# Create a default configuration file
+rumdl init
+```
+
 ### Key Extensions Over Standard Markdown / GFM
 
-* **YAML Metadata Block:** Put document metadata (title, author, date,
+- **YAML Metadata Block:** Put document metadata (title, author, date,
   bibliography path, CSL style) at the top of the file between `---` delimiters.
 
 ```yaml
@@ -30,7 +47,7 @@ bibliography: references.bib
 This knowledge base extends the metadata to support [OKF](OKF.md) and
 [AI-XF](AI-XF.md).
 
-* **Native Citations (`@key`):** Integrates directly with BibTeX (`.bib`),
+- **Native Citations (`@key`):** Integrates directly with BibTeX (`.bib`),
   BibLaTeX, or CSL JSON files via `--citeproc`.
 
 ```markdown
@@ -39,11 +56,11 @@ According to @knuth1984 [p. 97], programs should be written for humans first.
 
 ```
 
-* **Footnotes:** Supports both inline notes (`^[This is a footnote.]`) and
+- **Footnotes:** Supports both inline notes (`^[This is a footnote.]`) and
   reference-style notes (`[^1]`).
-* **Math (LaTeX):** Native inline math (`$P \to Q$`) and display math
+- **Math (LaTeX):** Native inline math (`$P \to Q$`) and display math
   (`$$...$$`).
-* **Fenced Divs & Bracketed Spans:** Attach CSS classes, IDs, or custom
+- **Fenced Divs & Bracketed Spans:** Attach CSS classes, IDs, or custom
   attributes to blocks and inline text (used heavily for callouts, columns, and
   custom filters):
 
@@ -54,9 +71,9 @@ This is a custom block that Lua filters or CSS can style.
 
 ```
 
-* **Definition Lists & Multiple Table Types:** Supports simple tables, grid
+- **Definition Lists & Multiple Table Types:** Supports simple tables, grid
   tables, multiline tables, and pipe tables, plus term/definition lists.
-* **Custom Line Blocks & Smart Typography:** Preserves line breaks with `|`
+- **Custom Line Blocks & Smart Typography:** Preserves line breaks with `|`
   prefixes and automatically converts straight quotes, `--`, `---`, and `...`
   into typographic equivalents.
 
@@ -65,44 +82,44 @@ This is a custom block that Lua filters or CSS can style.
 In your notebook's workflows (e.g., HTML, EPUB, or DocBook XML → Markdown), you
 can explicitly target or tweak Pandoc Markdown vs. GFM:
 
-* `-f markdown` / `-t markdown`: Use Pandoc's full Markdown dialect.
+- `-f markdown` / `-t markdown`: Use Pandoc's full Markdown dialect.
 
-* `-t gfm` or `-t gfm-raw_html`: Target GitHub Flavored Markdown (with optional
+- `-t gfm` or `-t gfm-raw_html`: Target GitHub Flavored Markdown (with optional
   stripping of leftover inline HTML tags like `<span>` or `<div>`).
 
-* `--wrap=none`: Keep paragraphs on single lines for cleaner Git diffs and LLM
+- `--wrap=none`: Keep paragraphs on single lines for cleaner Git diffs and LLM
   processing.
 
-* `--citeproc`: Resolve `@key` citations against your `bibliography` file and
+- `--citeproc`: Resolve `@key` citations against your `bibliography` file and
   automatically append a formatted References section.
 
 ### Pandoc Markdown vs. CommonMark / GFM
 
-* **Use Pandoc Markdown** when Pandoc is your publishing engine (generating
+- **Use Pandoc Markdown** when Pandoc is your publishing engine (generating
   PDFs, DOCX, EPUB, or academic papers with citations, math, and Lua filters).
-* **Use GFM (`-t gfm`)** when publishing directly to GitHub, GitLab, or
+- **Use GFM (`-t gfm`)** when publishing directly to GitHub, GitLab, or
   static-site generators that don't understand Pandoc-specific syntax like
   fenced `:::` divs or `[@key]` citations.
 
 ### Official References for Pandoc Markdown
 
-* **Pandoc User’s Guide (Pandoc’s Markdown):**
+- **Pandoc User’s Guide (Pandoc’s Markdown):**
   `[https://pandoc.org/MANUAL.html#pandocs-markdown](https://pandoc.org/MANUAL.html#pandocs-markdown)`
   — The authoritative spec for every extension (`yaml_metadata_block`,
   `citations`, `fenced_divs`, `bracketed_spans`, `grid_tables`, `footnotes`,
   `tex_math_dollars`, etc.).
-* **Pandoc Citations & CSL (`--citeproc`):**
+- **Pandoc Citations & CSL (`--citeproc`):**
   `[https://pandoc.org/MANUAL.html#citations](https://pandoc.org/MANUAL.html#citations)`
   — Covers `@key` syntax, BibTeX/BibLaTeX/CSL JSON bibliographies, author
   suppression (`-@key`), and locators (`[@key, p. 42]`).
-* **Pandoc Demos & Examples:**
+- **Pandoc Demos & Examples:**
   `[https://pandoc.org/demos.html](https://pandoc.org/demos.html)` —
   Ready-to-run conversion commands across HTML, PDF, DOCX, EPUB, and LaTeX.
-* **Lua Filters:**
+- **Lua Filters:**
   `[https://pandoc.org/lua-filters.html](https://pandoc.org/lua-filters.html)` —
   Extending Pandoc Markdown AST transformations using Lua.
 
----
+______________________________________________________________________
 
 ### Using Pandoc Markdown in Neovim
 
@@ -123,11 +140,11 @@ If you use a `references.bib` file, add a completion source so typing `@`
 autocompletes citation keys from your YAML `bibliography:` field or a global
 `.bib` file:
 
-* **`cmp-pandoc-references`** (if using `nvim-cmp`) — Reads `bibliography:` from
+- **`cmp-pandoc-references`** (if using `nvim-cmp`) — Reads `bibliography:` from
   the buffer's YAML frontmatter and completes `@citation-key`.
-* **`blink-cmp` + `blink-cmp-dictionary` / `pandoc` sources** (if using
+- **`blink-cmp` + `blink-cmp-dictionary` / `pandoc` sources** (if using
   `blink.cmp`).
-* **`telescope-bibtex.nvim`** — Fuzzy-search your `.bib` library and insert
+- **`telescope-bibtex.nvim`** — Fuzzy-search your `.bib` library and insert
   `@key` or `[@key]` directly into the buffer.
 
 #### 3. Compiling & Previewing from Neovim
