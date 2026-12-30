@@ -1,0 +1,164 @@
+# Markdown
+
+This knowledge base uses the Pandoc Markdown format. For information on other
+Markdown variants see:
+
+[The ultimate markdown cheat sheet for the AI era](https://medium.com/@yugenelee/the-ultimate-markdown-cheat-sheet-for-the-ai-era-15a8d12de439)
+
+## Pandoc Markdown
+
+**Pandoc Markdown** is Pandoc’s extended Markdown dialect designed for technical
+writing, academic publishing, and multi-format conversion (HTML, PDF/LaTeX,
+DOCX, EPUB, and more). It is based on standard Markdown but adds built-in
+extensions so you can write rich, structured documents without dropping down to
+raw HTML or LaTeX.
+
+### Key Extensions Over Standard Markdown / GFM
+
+* **YAML Metadata Block:** Put document metadata (title, author, date,
+  bibliography path, CSL style) at the top of the file between `---` delimiters.
+
+```yaml
+---
+title: "Notes on Formal Proofs"
+author: "Jane Doe"
+bibliography: references.bib
+---
+
+```
+
+This knowledge base extends the metadata to support [OKF](OKF.md) and
+[AI-XF](AI-XF.md).
+
+* **Native Citations (`@key`):** Integrates directly with BibTeX (`.bib`),
+  BibLaTeX, or CSL JSON files via `--citeproc`.
+
+```markdown
+As established in the original paper [@knuth1984], weaving and tangling are distinct.
+According to @knuth1984 [p. 97], programs should be written for humans first.
+
+```
+
+* **Footnotes:** Supports both inline notes (`^[This is a footnote.]`) and
+  reference-style notes (`[^1]`).
+* **Math (LaTeX):** Native inline math (`$P \to Q$`) and display math
+  (`$$...$$`).
+* **Fenced Divs & Bracketed Spans:** Attach CSS classes, IDs, or custom
+  attributes to blocks and inline text (used heavily for callouts, columns, and
+  custom filters):
+
+```markdown
+::: {.note}
+This is a custom block that Lua filters or CSS can style.
+:::
+
+```
+
+* **Definition Lists & Multiple Table Types:** Supports simple tables, grid
+  tables, multiline tables, and pipe tables, plus term/definition lists.
+* **Custom Line Blocks & Smart Typography:** Preserves line breaks with `|`
+  prefixes and automatically converts straight quotes, `--`, `---`, and `...`
+  into typographic equivalents.
+
+### Common Workflow & Flags
+
+In your notebook's workflows (e.g., HTML, EPUB, or DocBook XML → Markdown), you
+can explicitly target or tweak Pandoc Markdown vs. GFM:
+
+* `-f markdown` / `-t markdown`: Use Pandoc's full Markdown dialect.
+
+* `-t gfm` or `-t gfm-raw_html`: Target GitHub Flavored Markdown (with optional
+  stripping of leftover inline HTML tags like `<span>` or `<div>`).
+
+* `--wrap=none`: Keep paragraphs on single lines for cleaner Git diffs and LLM
+  processing.
+
+* `--citeproc`: Resolve `@key` citations against your `bibliography` file and
+  automatically append a formatted References section.
+
+### Pandoc Markdown vs. CommonMark / GFM
+
+* **Use Pandoc Markdown** when Pandoc is your publishing engine (generating
+  PDFs, DOCX, EPUB, or academic papers with citations, math, and Lua filters).
+* **Use GFM (`-t gfm`)** when publishing directly to GitHub, GitLab, or
+  static-site generators that don't understand Pandoc-specific syntax like
+  fenced `:::` divs or `[@key]` citations.
+
+### Official References for Pandoc Markdown
+
+* **Pandoc User’s Guide (Pandoc’s Markdown):**
+  `[https://pandoc.org/MANUAL.html#pandocs-markdown](https://pandoc.org/MANUAL.html#pandocs-markdown)`
+  — The authoritative spec for every extension (`yaml_metadata_block`,
+  `citations`, `fenced_divs`, `bracketed_spans`, `grid_tables`, `footnotes`,
+  `tex_math_dollars`, etc.).
+* **Pandoc Citations & CSL (`--citeproc`):**
+  `[https://pandoc.org/MANUAL.html#citations](https://pandoc.org/MANUAL.html#citations)`
+  — Covers `@key` syntax, BibTeX/BibLaTeX/CSL JSON bibliographies, author
+  suppression (`-@key`), and locators (`[@key, p. 42]`).
+* **Pandoc Demos & Examples:**
+  `[https://pandoc.org/demos.html](https://pandoc.org/demos.html)` —
+  Ready-to-run conversion commands across HTML, PDF, DOCX, EPUB, and LaTeX.
+* **Lua Filters:**
+  `[https://pandoc.org/lua-filters.html](https://pandoc.org/lua-filters.html)` —
+  Extending Pandoc Markdown AST transformations using Lua.
+
+---
+
+### Using Pandoc Markdown in Neovim
+
+Because Neovim treats `.md` files as standard Markdown, writing
+**Pandoc Markdown** comfortably comes down to four pieces: syntax/highlighting,
+citation completion, compiling/previewing, and NixOS integration.
+
+#### 1. Syntax & Treesitter Highlighting
+
+Modern Neovim’s `markdown` and `markdown_inline` Treesitter parsers handle
+headings, math, links, and YAML frontmatter well. For Pandoc-specific extensions
+(`::: {.div}`, `[@key]`, inline footnotes `^[...]`), `render-markdown.nvim` or
+`vim-pandoc-syntax` can improve visual rendering in the buffer.
+
+#### 2. Citation Completion (`@key` from `.bib` files)
+
+If you use a `references.bib` file, add a completion source so typing `@`
+autocompletes citation keys from your YAML `bibliography:` field or a global
+`.bib` file:
+
+* **`cmp-pandoc-references`** (if using `nvim-cmp`) — Reads `bibliography:` from
+  the buffer's YAML frontmatter and completes `@citation-key`.
+* **`blink-cmp` + `blink-cmp-dictionary` / `pandoc` sources** (if using
+  `blink.cmp`).
+* **`telescope-bibtex.nvim`** — Fuzzy-search your `.bib` library and insert
+  `@key` or `[@key]` directly into the buffer.
+
+#### 3. Compiling & Previewing from Neovim
+
+You can compile the current buffer to PDF/HTML/DOCX directly with `:!` or a
+small keymap in `lua/config/keymaps.lua`:
+
+```lua
+-- Compile current Pandoc Markdown file to PDF using citeproc
+vim.keymap.set("n", "<leader>mp", function()
+  local file = vim.fn.expand("%")
+  local out = vim.fn.expand("%:r") .. ".pdf"
+  vim.cmd("!pandoc " .. vim.fn.shellescape(file) .. " --citeproc -o " .. vim.fn.shellescape(out))
+end, { desc = "Pandoc: Build PDF with citations" })
+
+-- Compile to standalone HTML
+vim.keymap.set("n", "<leader>mh", function()
+  local file = vim.fn.expand("%")
+  local out = vim.fn.expand("%:r") .. ".html"
+  vim.cmd("!pandoc " .. vim.fn.shellescape(file) .. " -s --citeproc --mathjax -o " .. vim.fn.shellescape(out))
+end, { desc = "Pandoc: Build HTML with citations" })
+
+```
+
+If you want automatic recompilation on save, trigger `vim.fn.jobstart` inside a
+`BufWritePost` autocommand for `*.md` files so Neovim stays non-blocking.
+
+#### 4. Tip for Your NixOS Setup
+
+Ensure `pandoc` (and `texlive` / `tectonic` if compiling to PDF) is available in
+your project's `flake.nix` devShell or Home Manager packages so Neovim inherits
+it directly from `$PATH`. If you want to follow links or open local files inside
+Neovim, use `gf` for local files and `gx` (with `xdg-utils` or `wslu` on WSL-2)
+for external URLs.
