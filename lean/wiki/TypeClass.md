@@ -15,28 +15,14 @@ In short: an **OOP class** is a blueprint for creating *data objects* that bundl
 ### Key Differences at a Glance
 
 | Feature | OOP Class (Java, C++, Python) | Lean 4 Type Class |
-| --- | --- | --- |
-| **Core Purpose** | Blueprint for objects holding state and behavior | Interface/contract describing operations (and proofs) on a type
-
-|
-| **What it creates** | New types and object instances in memory | Rules/instances registered in a compile-time lookup table
-
-|
-| **Where behavior lives** | **Inside** the class definition (coupled to the data) | **Outside** the type, via separate `instance` declarations
-
-|
-| **Dispatch** | **Runtime** dynamic dispatch (via vtables / pointers) | **Compile-time** static resolution (type class synthesis)
-
-|
-| **Retroactive extension** | Usually no (you can't add an interface to `String` later) | **Yes**—anyone can add a new `instance` for existing types
-
-|
-| **State & Mutability** | Mutable fields / object identity (`this` / `self`) | Pure, immutable values (no hidden object state)
-
-|
-| **Mathematical Laws** | Cannot be enforced by the type system | Can include **formal proof fields** (axioms) checked by the kernel
-
-|
+|-----------------------------|-------------------------------|-------------------|
+| **Core Purpose** | Blueprint for objects holding state and behavior | Interface/contract describing operations (and proofs) on a type |
+| **What it creates** | New types and object instances in memory | Rules/instances registered in a compile-time lookup table |
+| **Where behavior lives** | **Inside** the class definition (coupled to the data) | **Outside** the type, via separate `instance` declarations |
+| **Dispatch** | **Runtime** dynamic dispatch (via vtables / pointers) | **Compile-time** static resolution (type class synthesis) |
+| **Retroactive extension** | Usually no (you can't add an interface to `String` later) | **Yes**—anyone can add a new `instance` for existing types |
+| **State & Mutability** | Mutable fields / object identity (`this` / `self`) | Pure, immutable values (no hidden object state) |
+| **Mathematical Laws** | Cannot be enforced by the type system | Can include **formal proof fields** (axioms) checked by the kernel |
 
 ______________________________________________________________________
 
@@ -203,23 +189,15 @@ Yes—that is a very accurate correspondence. In fact, thinking of a Lean type c
 
 Here is how the mapping lines up, along with one subtle distinction where Lean goes a bit further than classical first-order model theory:
 
-### 1. The Direct Mapping
+### 1. Direct Mapping (Model‑Theory analogy)
 
 | Model Theory | Lean 4 Type Classes | Example |
-| --- | --- | --- |
-| **Signature** (symbols & arities) | The **data fields** of a `class` | `mul`, `one`, `inv` in `Group`
-
-|
-| **Theory** (axioms) | The **`Prop` fields** of a `class` | `mul_assoc`, `one_mul`, `inv_mul_cancel`
-
-|
-| **Model / Structure** (carrier + interpretations) | An **`instance`** declaration on a type | `instance : Ring Int where ...`
-
-|
-| **Sub-theory / Extension** | `class ... extends ...` | `Field extends Ring` |
-| **Syntactic consequence** ($T \\vdash \\phi$) | A **theorem** taking `[Class α]` | `theorem left_cancel [Group α] ...`
-
-|
+|---------------------------------|--------------------------------|--------------------------------------------|
+| **Signature** (symbols & arities) | The **data fields** of a `class` | `mul`, `one`, `inv` in `Group` |
+| **Theory** (axioms) | The **`Prop` fields** of a `class` | `mul_assoc`, `one_mul`, `inv_mul_cancel` |
+| **Model / Structure** (carrier + interpretations) | An **`instance`** declaration on a type | `instance : Ring Int where …` |
+| **Sub‑theory / Extension** | `class … extends …` | `Field extends Ring` |
+| **Syntactic consequence** ($T \\vdash \\phi$) | A **theorem** taking `[Class α]` | `theorem left_cancel [Group α] …` |
 
 Because `theorem left_cancel [Group α]` only uses the fields of `Group` (the signature and axioms), it is proved once purely from the theory—so it holds in *every* model `α` for which an `instance : Group α` exists.
 
