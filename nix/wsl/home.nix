@@ -384,6 +384,10 @@ in
         ps.ollama
         ps.pandas
         ps.requests
+        # mdformat plugins
+        # https://mynixos.com/search?q=python314Packages.mdformat-
+        ps.mdformat-footnote
+        ps.mdformat-frontmatter
       ]))
       pyright
       ranger
@@ -403,6 +407,7 @@ in
       tmux
       trash-cli
       tree-sitter
+      ttt
       typescript-language-server
       ueberzugpp
       unstable.warp-terminal
@@ -422,6 +427,7 @@ in
       xlsfonts
       xprop
       xwininfo
+      yaml-language-server # Language Server for YAML Files.
       yarn
       unstable.yq-go # Provides a reliable YAML processor/parser
       # Migrated from configuration.nix
