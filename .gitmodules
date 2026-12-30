@@ -12,3 +12,6 @@
 	path = lean/verso-templates
 	url = git@github.com:mwoodpatrick/verso-templates.git
 	branch = dev
+[submodule "lean/fp-lean"]
+	path = lean/fp-lean
+	url = git@github.com:leanprover/fp-lean.git
