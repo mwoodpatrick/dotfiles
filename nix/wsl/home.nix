@@ -396,6 +396,7 @@ in
       ripgrep # Optimal regex finder for tools like Telescope/Nvim
       # Nix cannot track references from rustup toolchains so needed files get garbage collected causing build failures
       # rustup # Includes cargo, rustc, etc.
+      rumdl # Rust based Markdown linter and formatter.
       cargo
       rustc
       shfmt # bash formatter
