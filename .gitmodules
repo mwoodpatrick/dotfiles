@@ -16,8 +16,8 @@
 	path = lean/fp-lean
 	url = git@github.com:leanprover/fp-lean.git
 [submodule "wiki/ai-xf-format"]
-	path = wiki/ai-xf-format
+	path = docs/ai-xf-format
 	url = git@github.com:DavidROliverBA/ai-xf-format.git
 [submodule "wiki/open-knowledge-format"]
-	path = wiki/open-knowledge-format
+	path = docs/open-knowledge-format
 	url = git@github.com:open-knowledge-format/open-knowledge-format.git
