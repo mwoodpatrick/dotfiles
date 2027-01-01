@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 type: concept
 status: stable
 id: "urn:ai-xf:concept:trust-expiry-001"

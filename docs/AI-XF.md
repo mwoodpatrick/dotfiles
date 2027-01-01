@@ -1,3 +1,12 @@
+---
+type: spec
+title: Ai Xf
+description: Notes on AI-XF format
+resource: https://github.com/DavidROliverBA/ai-xf-format
+tags: []
+status: stable
+generated: { by: human:mwoodpatrick, at: 2027-01-01T15:42:24Z }
+---
 
 # [AI-XF — AI eXchange Format](https://github.com/DavidROliverBA/ai-xf-format)
 
@@ -12,6 +21,18 @@ v0.3** (v0.6; v0.5 targets OKF v0.2). OKF was first published by Google Cloud
 and has been maintained by the `open-knowledge-format` project since 2026-11-18.
 Every AI-XF bundle is also a valid OKF bundle: OKF-only agents read it today,
 AI-XF-aware agents read the same files and see more.
+
+## Document types
+
+Based on your notebook notes on **OKF v0.3 / AI-XF v0.6** (`Brain/AIXF.lean` and `AGENTS.md`), the defined document types (`DocType`) are:
+
+- `concept` (`DocType.concept`) — Evergreen conceptual notes and mental models (under `Brain/Concepts/`)
+- `spec` (`DocType.spec`) — Project constitutions, delta specs, and ADRs (under `Brain/Specs/`)
+- `proof` (`DocType.proof`) — Formalized theorems, exercises, and verified snippets (under `Brain/Proofs/`)
+- `playbook` (`DocType.playbook`) — Playbooks
+- `journal` (`DocType.journal`) — Chronological logs, experiments, and drafts (under `Brain/Journal/`)
+
+In addition to those typed concept/content documents, in pure OKF v0.3, `index.md` and `log.md` are reserved manifests/logs used for navigation and provenance tracking without frontmatter `type:`.
 
 ## The idea in one paragraph
 
@@ -38,7 +59,7 @@ ______________________________________________________________________
 | Bundle metadata … | ✅ | ✅ (adds identity, conformance, vocabularies) |
 | Identity | file path; a move leaves a deprecated stub | **stable `id`**; survives moves, with `aliases` |
 | Relationships | untyped links | **typed edges** (`depends-on`, `supersedes`, …) |
-| `contradicts`, `supports`, `describes`, …) with defined inverses |  |  |
+| `contradicts`, `supports`, `describes`, …) with defined inverses | | |
 | Trust class | — | epistemic `source` class; asserted `confidence` as a tie-breaker behind derived signals |
 | Disagreement | — | **contradiction lifecycle**: `open` / `resolved`, who ruled, and the outcome |
 | Evidence | — | `supports` edges; `type: Claim` recommended for falsifiable statements |

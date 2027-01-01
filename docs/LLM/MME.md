@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 A **Mixture-of-Experts (MoE) LLM** is a neural network architecture that splits its feed-forward/MLP layers into many smaller sub-networks (**experts**) and uses a learned **router** (or gating network) to activate only a small subset of those experts for each token.
 
 Instead of running every parameter on every token like a **dense** model, an MoE model decouples **total parameter count** (knowledge capacity) from **active parameters per token** (compute cost and latency).

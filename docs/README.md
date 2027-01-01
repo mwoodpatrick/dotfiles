@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 # second-brain
 
 A Git-tracked knowledge base of [pandoc markdown](Brain/Concepts/Markdown.md)

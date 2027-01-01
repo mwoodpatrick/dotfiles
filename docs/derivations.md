@@ -1,3 +1,12 @@
+---
+type: Concept
+title: Derivations
+description: "Concise overview of Nix derivations"
+status: stable
+tags: []
+generated: { by: human:mwoodpatrick, at: 2027-01-01T16:12:54Z }
+---
+
 # Derivations
 
 This document provides a concise overview of Nix derivations, covering how packages are expressed, the generated `.drv` files, the resulting store objects, and the mechanics of `stdenv.mkDerivation`. It also discusses package configuration files (`.pc`), handling many dependencies, multiple outputs, sandboxing, and wrapper programs.
@@ -90,7 +99,7 @@ stdenv.mkDerivation rec {
 
 The file above only defines a _function_. To turn it into a concrete package definition, Nixpkgs uses **`pkgs.callPackage`**. `callPackage` inspects the function's argument set (`{ lib, stdenv, fetchurl }`) and automatically passes the matching attributes from the massive Nixpkgs repository.
 
----
+______________________________________________________________________
 
 ### 2. Evaluation Phase (`nix-instantiate`)
 
@@ -98,24 +107,25 @@ When you run a build command (like `nix build` or `nix-build`), Nix first runs t
 
 1. **Resolves Nix Code:** Nix evaluates your `.nix` expression, resolves all functions and variables, and fetches/hashes any pure source inputs.
 
-2. **Computes the Store Path:** Nix hashes all inputs (source code, build scripts, compiler versions, environment variables, and target architecture) to calculate a deterministic output path: `/nix/store/<hash>-hello-2.12.1`.
+1. **Computes the Store Path:** Nix hashes all inputs (source code, build scripts, compiler versions, environment variables, and target architecture) to calculate a deterministic output path: `/nix/store/<hash>-hello-2.12.1`.
 
-3. **Writes a `.drv` File:** Nix serializes the low-level build instructions into a plain-text **derivation file** (`/nix/store/<hash>-hello-2.12.1.drv`). This file contains the exact `builder` executable (usually `bash`), arguments, input `.drv` dependencies, and environment variables.
+1. **Writes a `.drv` File:** Nix serializes the low-level build instructions into a plain-text **derivation file** (`/nix/store/<hash>-hello-2.12.1.drv`). This file contains the exact `builder` executable (usually `bash`), arguments, input `.drv` dependencies, and environment variables.
 
----
+______________________________________________________________________
 
 ### 3. Realisation Phase (`nix-store --realise`)
 
 Once the `.drv` file exists, Nix enters the **Realisation Phase** to turn the recipe into actual compiled binaries on disk:
 
 1. **Substituter Check (Binary Cache):** Before compiling anything, Nix checks configured binary caches (like `cache.nixos.org`) to see if `/nix/store/<hash>-hello-2.12.1` has already been built by someone else. If it exists, Nix downloads it and skips the build.
-2. **Dependency Realisation:** If no binary cache hit is found, the Nix daemon recursively realises all input `.drv` files (e.g., `gcc`, `bash`, `glibc`) so every dependency exists in `/nix/store`.
 
-3. **Sandboxed Execution:** The Nix daemon creates an isolated build sandbox (no network access, restricted filesystem visibility containing _only_ the declared inputs, and a temporary build directory).
+1. **Dependency Realisation:** If no binary cache hit is found, the Nix daemon recursively realises all input `.drv` files (e.g., `gcc`, `bash`, `glibc`) so every dependency exists in `/nix/store`.
 
-4. **Running the Builder:** Nix invokes the builder specified in the `.drv` file (e.g., `/nix/store/...-bash/bin/bash -e builder.sh`). In `stdenv`, this steps through standard phases (`unpackPhase`, `patchPhase`, `configurePhase`, `buildPhase`, `checkPhase`, `installPhase`, `fixupPhase`).
+1. **Sandboxed Execution:** The Nix daemon creates an isolated build sandbox (no network access, restricted filesystem visibility containing _only_ the declared inputs, and a temporary build directory).
 
-5. **Producing `$out`:** The build writes its final artifacts into the path assigned to the `$out` environment variable (`/nix/store/<hash>-hello-2.12.1`). Once the builder exits cleanly, Nix marks the store path as valid and read-only.
+1. **Running the Builder:** Nix invokes the builder specified in the `.drv` file (e.g., `/nix/store/...-bash/bin/bash -e builder.sh`). In `stdenv`, this steps through standard phases (`unpackPhase`, `patchPhase`, `configurePhase`, `buildPhase`, `checkPhase`, `installPhase`, `fixupPhase`).
+
+1. **Producing `$out`:** The build writes its final artifacts into the path assigned to the `$out` environment variable (`/nix/store/<hash>-hello-2.12.1`). Once the builder exits cleanly, Nix marks the store path as valid and read-only.
 
 ## stdenv.mkDerivation
 
@@ -153,13 +163,14 @@ stdenv.mkDerivation rec {
 
 ```
 
----
+______________________________________________________________________
 
 ### Key Concepts
 
 - **Naming (`pname` + `version` vs. `name`):** Passing `pname` and `version` automatically constructs `name = "${pname}-${version}"`, which determines the output `/nix/store/<hash>-<name>` path. For unversioned derivations (such as dev shells or wrapper scripts), you can set `name` directly.
 
 - **Dependency Separation:**
+
 - `nativeBuildInputs`: Build-time tools executed on the build platform (e.g., `cmake`, `pkg-config`, `wayland-scanner`). Their `/bin` directories are added to `PATH`.
 
 - `buildInputs`: Target/host libraries and headers (e.g., `wlroots`, `wayland`, `openssl`). Setup hooks automatically expose their headers, libraries, and `.pc` files via environment variables like `NIX_CFLAGS_COMPILE`, `NIX_LDFLAGS`, and `PKG_CONFIG_PATH`.
@@ -167,6 +178,7 @@ stdenv.mkDerivation rec {
 - **Standard Build Phases:** `stdenv` executes a default sequence of Bash functions (`unpackPhase`, `patchPhase`, `configurePhase`, `buildPhase`, `checkPhase`, `installPhase`, `fixupPhase`). Standard Autotools/Makefile projects often build without overriding any phases, while custom builds or other languages override specific phases or use language-specific wrappers (such as `buildRustPackage` or `buildGoModule`) built atop `stdenv.mkDerivation`.
 
 - **Variants:**
+
 - `stdenvNoCC.mkDerivation`: Omits the C/C++ compiler toolchain, useful for shell scripts, fonts, or pre-built binaries.
 
 - `pkgs.mkShell`: A thin wrapper around `stdenv.mkDerivation` tailored specifically for interactive `nix develop` / `nix-shell` environments.
@@ -207,7 +219,7 @@ A **`.pc` file** (package configuration file) is a plain-text metadata file used
 
 Instead of hardcoding `/nix/store` paths, header locations, or transitive library dependencies into your build scripts, your build invokes `pkg-config` (e.g., `pkg-config --cflags --libs wayland-client`), which reads the matching `.pc` file and prints the exact compiler (`-I...`) and linker (`-L... -l...`) flags needed.
 
----
+______________________________________________________________________
 
 ### 1. What Is Inside a `.pc` File?
 
@@ -235,7 +247,7 @@ Cflags: -I${includedir}
 
 - **`Cflags` & `Libs`:** The compiler and linker flags injected into your build command.
 
----
+______________________________________________________________________
 
 ### 2. How `.pc` Files Relate to Nix Derivations
 
@@ -341,9 +353,9 @@ Once the build system installs the `.pc` file into `$out/lib/pkgconfig` or `$out
 
 1. **Moves to `$dev`:** If the derivation defines `outputs = [ "out" "dev" ]`, `fixupPhase` moves `lib/pkgconfig/*.pc` (and `share/pkgconfig/*.pc` if `dev` is present) into `$dev`.
 
-2. **Fixes Multi-Output Paths:** Because build systems initially set `prefix=$out` (pointing to `/nix/store/<hash>-<name>`), Nix's `fixupPhase` patches `includedir` (and `prefix` if needed) inside the `.pc` file so header lookups point to `$dev/include` while `libdir` still points to `$out/lib`.
+1. **Fixes Multi-Output Paths:** Because build systems initially set `prefix=$out` (pointing to `/nix/store/<hash>-<name>`), Nix's `fixupPhase` patches `includedir` (and `prefix` if needed) inside the `.pc` file so header lookups point to `$dev/include` while `libdir` still points to `$out/lib`.
 
----
+______________________________________________________________________
 
 ### Where to Inspect & Learn More
 
@@ -353,7 +365,7 @@ Once the build system installs the `.pc` file into `$out/lib/pkgconfig` or `$out
 
 The authoritative, complete specification for `stdenv.mkDerivation` lives in the **Standard Environment (`stdenv`)** chapter of the Nixpkgs Reference Manual.
 
-- **Where to find it:** [Nixpkgs Manual – Standard Environment](https://www.google.com/search?q=https://nixos.org/manual/nixpkgs/unstable/%23chap-stdenv) (look specifically at the **Using `stdenv**`, **Attributes**, and **Phases** sections).
+- **Where to find it:** [Nixpkgs Manual – Standard Environment](https://www.google.com/search?q=https://nixos.org/manual/nixpkgs/unstable/%23chap-stdenv) (look specifically at the \*\*Using `stdenv**`, **Attributes**, and **Phases** sections).
 - **What it covers:** Every supported input attribute (`pname`, `version`, `src`, `buildInputs`, `nativeBuildInputs`, `propagatedBuildInputs`, `strictDeps`, `enableParallelBuilding`, etc.), environment variables, and the exact execution order and hooks of every build phase (`unpackPhase` through `fixupPhase`).
 - **Source file in Git:** If you have a local clone of `nixpkgs`, the Markdown source for this documentation is located at `doc/stdenv/stdenv.chapter.md`.
 
@@ -431,7 +443,7 @@ stdenvNoCC.mkDerivation {
 
 ```
 
----
+______________________________________________________________________
 
 ### How Nix Actually Handles Giant Dependency Lists
 
@@ -446,7 +458,7 @@ Because large packages (like Chromium, LibreOffice, or full KDE/GNOME builds) ea
 
 - Because `NIX_CFLAGS_COMPILE` and `NIX_LDFLAGS` also grow huge with hundreds of `-I/nix/store/...` and `-L/nix/store/...` flags, Nixpkgs' `gcc-wrapper` and `binutils-wrapper` support passing flags via temporary response files (`@responsefile`) rather than directly on the `gcc`/`ld` command line.
 
----
+______________________________________________________________________
 
 ### When You _Do_ Want a Single Symlink Directory
 
@@ -486,14 +498,15 @@ When the Nix daemon runs a build (using Linux namespaces on Linux, or `sandbox-e
 
 - **Sanitized Environment & Users:** All host environment variables are wiped and replaced with only the variables defined in the `.drv` file. On Linux, the build runs under dedicated unprivileged build users (`nixbld1`, `nixbld2`, etc.) with isolated PID, IPC, and UTS namespaces.
 
----
+______________________________________________________________________
 
 ### Why This Matters for `stdenv.mkDerivation`
 
 1. **No "Works on My Machine" Bugs:** Because global paths like `/usr/include` or `/usr/bin` do not exist inside the sandbox, a build cannot silently pick up an undeclared library installed on your host OS.
-2. **Enforced Dependency Completeness:** If you forget to add `pkg-config` or a C library to `nativeBuildInputs` / `buildInputs`, the build fails immediately inside the sandbox—even if that library is already sitting in your local `/nix/store`.
 
-3. **Interactive Debugging (`nix develop`):** Unlike `nix build`, running `nix develop` drops you into your normal shell **outside** the build sandbox so you can use your editor, git, and network—while still populating the `PATH` and compiler environment variables that `stdenv` would set up. (If you ever need to debug a failing sandboxed build directly, `nix develop --ignore-environment` or `breakpointHook` lets you inspect the sandbox state.)
+1. **Enforced Dependency Completeness:** If you forget to add `pkg-config` or a C library to `nativeBuildInputs` / `buildInputs`, the build fails immediately inside the sandbox—even if that library is already sitting in your local `/nix/store`.
+
+1. **Interactive Debugging (`nix develop`):** Unlike `nix build`, running `nix develop` drops you into your normal shell **outside** the build sandbox so you can use your editor, git, and network—while still populating the `PATH` and compiler environment variables that `stdenv` would set up. (If you ever need to debug a failing sandboxed build directly, `nix develop --ignore-environment` or `breakpointHook` lets you inspect the sandbox state.)
 
 ## Specifying multiple outputs
 
@@ -533,19 +546,19 @@ stdenv.mkDerivation {
 
 In Nix, packages are isolated inside their own `/nix/store/<hash>-<name>` directories and cannot rely on global paths like `/usr/bin` or global configuration variables. Many programs (especially interpreted scripts in Python, Perl, or Bash, or GUI apps using GSettings/GTK/Qt) expect runtime tools on `PATH`, shared data directories in `XDG_DATA_DIRS`, or library paths to be set when they launch. `wrapProgram` bakes those runtime requirements directly into the executable's entrypoint.
 
----
+______________________________________________________________________
 
 ### How It Works
 
 When you call `wrapProgram $out/bin/my-app <flags>` (typically inside `postInstall` or `postFixup`), it performs three steps:
 
 1. **Renames the Original Executable:** It moves `$out/bin/my-app` to a hidden file in the same directory named `$out/bin/.my-app-wrapped`.
-2. **Generates a Wrapper Script (or Binary):** It creates a new executable at `$out/bin/my-app` (either a POSIX shell script via `makeWrapper`, or a compiled C binary via `makeBinaryWrapper`).
-3. **Configures Environment & `exec`s the Original:** When a user runs `my-app`, the wrapper modifies the specified environment variables or prepends/appends CLI flags, and then replaces its own process with the real binary using `exec -a "$0" "$out/bin/.my-app-wrapped" "$@"` (preserving `argv[0]` and forwarding all user arguments).
+1. **Generates a Wrapper Script (or Binary):** It creates a new executable at `$out/bin/my-app` (either a POSIX shell script via `makeWrapper`, or a compiled C binary via `makeBinaryWrapper`).
+1. **Configures Environment & `exec`s the Original:** When a user runs `my-app`, the wrapper modifies the specified environment variables or prepends/appends CLI flags, and then replaces its own process with the real binary using `exec -a "$0" "$out/bin/.my-app-wrapped" "$@"` (preserving `argv[0]` and forwarding all user arguments).
 
 _(Note: Because `wrapProgram` leaves the hidden `.my-app-wrapped` file inside `$out/bin/`, `makeWrapper` also provides `wrapProgram`'s cousin **`makeWrapper`**, which lets you place the unwrapped binary elsewhere—such as `$out/libexec/my-app`—and generate the wrapper at `$out/bin/my-app`.)_
 
----
+______________________________________________________________________
 
 ### Common Example
 
@@ -599,7 +612,7 @@ For compiled binaries (C, C++, Rust, Go, etc.), Nix handles library version pinn
 
 - _(Note: Avoid setting `LD_LIBRARY_PATH` in the user environment, as it overrides `RUNPATH`.)_
 
----
+______________________________________________________________________
 
 ### 2. Runtime Binaries & Tools: `wrapProgram` (or `makeWrapper`)
 
@@ -642,7 +655,7 @@ stdenv.mkDerivation {
 
 ```
 
----
+______________________________________________________________________
 
 ### 3. Hardcoding Exact Binary Paths at Build Time (Alternative for Source Code)
 
@@ -658,7 +671,7 @@ postPatch = ''
 
 `lib.getExe jq` evaluates to `/nix/store/<hash>-jq-<version>/bin/jq`, baking the exact store binary path into the compiled executable just like `RUNPATH` does for libraries.
 
----
+______________________________________________________________________
 
 ### Verification
 
@@ -683,13 +696,13 @@ If the executable runs cleanly with an empty `PATH`, all runtime binaries and li
 
 **`age`** (short for **A**ctually **G**ood **E**ncryption, designed by Filippo Valsorda) is intentionally stylized in all lowercase—and pronounced like the Italian word *"aghe"* (`/ˈaɡe/`), rather than the English word "age"—for a few practical and stylistic reasons:
 
-* **Not an All-Caps Acronym:** Unlike `GPG` (GNU Privacy Guard) or `PGP` (Pretty Good Privacy), `age` is treated as a proper name/word rather than a traditional all-caps technical acronym.
-* **Unix CLI & File Format Consistency:** Its command-line binaries (`age`, `age-keygen`), Bech32 public key prefix (`age1...`), and SOPS configuration keys (`age:`) are all lowercase, matching standard Unix naming conventions where command names match the tool's stylized brand name (similar to `git`, `jq`, or `curl`).
-* **Intentional Minimalism:** The lowercase styling reflects the tool's core design philosophy—small, simple, modern, and free of the heavy legacy conventions associated with uppercase cryptography standards like `PGP` or `RSA`.
+- **Not an All-Caps Acronym:** Unlike `GPG` (GNU Privacy Guard) or `PGP` (Pretty Good Privacy), `age` is treated as a proper name/word rather than a traditional all-caps technical acronym.
+- **Unix CLI & File Format Consistency:** Its command-line binaries (`age`, `age-keygen`), Bech32 public key prefix (`age1...`), and SOPS configuration keys (`age:`) are all lowercase, matching standard Unix naming conventions where command names match the tool's stylized brand name (similar to `git`, `jq`, or `curl`).
+- **Intentional Minimalism:** The lowercase styling reflects the tool's core design philosophy—small, simple, modern, and free of the heavy legacy conventions associated with uppercase cryptography standards like `PGP` or `RSA`.
 
 **age** is a modern, lightweight asymmetric encryption tool that serves as the default cryptographic backend for **SOPS** (especially in Nix/NixOS workflows via `sops-nix`). Instead of complex keyrings or agent daemons like GPG, `age` uses simple keyfiles containing a private key (`AGE-SECRET-KEY-1...`) and a corresponding public recipient key (`age1...`).
 
----
+______________________________________________________________________
 
 ### 1. Generating and Managing `age` Keys
 
@@ -705,16 +718,13 @@ age-keygen -y ~/.config/sops/age/keys.txt
 
 ```
 
-* **Private Key (`keys.txt`):** Keep this strictly secret and out of Git (e.g., `~/.config/sops/age/keys.txt` for a user, or `/var/lib/sops-nix/key.txt` for a root NixOS host).
+- **Private Key (`keys.txt`):** Keep this strictly secret and out of Git (e.g., `~/.config/sops/age/keys.txt` for a user, or `/var/lib/sops-nix/key.txt` for a root NixOS host).
 
-
-* **Public Key (`age1...`):** Safe to share and commit to `.sops.yaml`.
-
-
+- **Public Key (`age1...`):** Safe to share and commit to `.sops.yaml`.
 
 (Alternative for Servers: If a machine already has an Ed25519 SSH host key, you can convert its public key into an `age1...` recipient using `ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`.)
 
----
+______________________________________________________________________
 
 ### 2. Configuring `.sops.yaml` with `age` Recipients
 
@@ -734,81 +744,68 @@ creation_rules:
 
 ```
 
-* **Multiple Recipients:** Listing multiple `age` keys under a rule tells SOPS to encrypt the file's master AES-256 data key once for each public key. Any single corresponding private key can decrypt the file.
+- **Multiple Recipients:** Listing multiple `age` keys under a rule tells SOPS to encrypt the file's master AES-256 data key once for each public key. Any single corresponding private key can decrypt the file.
 
-
-
----
+______________________________________________________________________
 
 ### 3. How SOPS Locates Your `age` Private Key
 
 When running `sops` commands, SOPS automatically looks for your private key in the following order:
 
 1. **`SOPS_AGE_KEY` environment variable:** Raw `AGE-SECRET-KEY-1...` string (useful in CI/CD pipelines).
-2. **`SOPS_AGE_KEY_FILE` environment variable:** Custom path to a keyfile (e.g., `export SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt`).
-3. **Default user config path:** `~/.config/sops/age/keys.txt` on Linux (or `~/Library/Application Support/sops/age/keys.txt` on macOS).
+1. **`SOPS_AGE_KEY_FILE` environment variable:** Custom path to a keyfile (e.g., `export SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt`).
+1. **Default user config path:** `~/.config/sops/age/keys.txt` on Linux (or `~/Library/Application Support/sops/age/keys.txt` on macOS).
 
-
-
----
+______________________________________________________________________
 
 ### 4. Common `sops` + `age` Operations
 
-* **Create or edit an encrypted file** (opens decrypted contents in `$EDITOR`, re-encrypts on save):
-
+- **Create or edit an encrypted file** (opens decrypted contents in `$EDITOR`, re-encrypts on save):
 
 ```bash
 sops secrets/secrets.yaml
 
 ```
 
+- **Encrypt an existing plaintext file in place:**
 
-* **Encrypt an existing plaintext file in place:**
 ```bash
 sops -e -i secrets/secrets.yaml
 
 ```
 
-
-* **Decrypt a file to stdout** (without modifying the file on disk):
-
+- **Decrypt a file to stdout** (without modifying the file on disk):
 
 ```bash
 sops -d secrets/secrets.yaml
 
 ```
 
-
-* **Update keys after modifying `.sops.yaml**` (adds or revokes `age` recipients on existing files):
-
+- \*\*Update keys after modifying `.sops.yaml**` (adds or revokes `age` recipients on existing files):
 
 ```bash
 sops updatekeys secrets/secrets.yaml
 
 ```
 
+- **Bypass `.sops.yaml` for a one-off encryption** using a specific public key:
 
-* **Bypass `.sops.yaml` for a one-off encryption** using a specific public key:
 ```bash
 sops --age age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx -e plaintext.yaml > encrypted.yaml
 
 ```
 
-
 **`sops-nix`** (`github:Mic92/sops-nix`) is the standard secrets management module for NixOS and Home Manager. Because every file evaluated by Nix is copied into the world-readable `/nix/store`, putting plaintext secrets in `.nix` files exposes them to every user on the system. `sops-nix` allows you to commit `age`-encrypted secret files directly to your Git repo, copy them safely into `/nix/store`, and decrypt them at system activation or user login into an in-memory `tmpfs` with strict file permissions.
 
----
+______________________________________________________________________
 
 ### 1. Generate `age` Keys and Configure `.sops.yaml`
 
 You typically use **two keys** when managing both NixOS system services and Home Manager user secrets:
 
-* **Admin / User Key (`~/.config/sops/age/keys.txt`):** Used to edit secrets from your workstation and by Home Manager at login.
+- **Admin / User Key (`~/.config/sops/age/keys.txt`):** Used to edit secrets from your workstation and by Home Manager at login.
 
-
-* **Machine Host Key (`/var/lib/sops-nix/key.txt`):** Used by root during boot and `nixos-rebuild switch`. (Alternatively, `sops-nix` can derive this automatically from `/etc/ssh/ssh_host_ed25519_key`.)
-
-
+- **Machine Host Key (`/var/lib/sops-nix/key.txt`):** Used by root during boot and `nixos-rebuild switch`. (Alternatively, `sops-nix` can derive this automatically from `/etc/ssh/ssh_host_ed25519_key`.)
 
 ```bash
 # 1. Generate user age key
@@ -854,7 +851,7 @@ git add .sops.yaml secrets/system.yaml secrets/user.yaml
 
 ```
 
----
+______________________________________________________________________
 
 ### 2. Add `sops-nix` to `flake.nix`
 
@@ -892,7 +889,7 @@ Import `sops-nix.nixosModules.sops` for NixOS system secrets and `sops-nix.homeM
 
 ```
 
----
+______________________________________________________________________
 
 ### 3. Configure NixOS System Secrets (`configuration.nix`)
 
@@ -943,7 +940,7 @@ System secrets decrypt to `/run/secrets/<name>` (or a custom `path`) with `0400`
 
 ```
 
----
+______________________________________________________________________
 
 ### 4. Configure Home Manager Secrets (`home.nix`)
 
@@ -975,7 +972,7 @@ Home Manager runs a `systemd --user` service (`sops-nix.service`) that decrypts 
 
 ```
 
----
+______________________________________________________________________
 
 ### Key Differences: NixOS vs. Home Manager Modules
 
@@ -983,23 +980,23 @@ Home Manager runs a `systemd --user` service (`sops-nix.service`) that decrypts 
 | --- | --- | --- |
 | **Default Output Path** | `/run/secrets/<name>`
 
- | `$XDG_RUNTIME_DIR/secrets.d/...` (`~/.config/sops-nix/secrets/<name>`)
+| `$XDG_RUNTIME_DIR/secrets.d/...` (`~/.config/sops-nix/secrets/<name>`)
 
- |
+|
 | **Activation Mechanism** | NixOS system activation script (root at boot/switch)
 
- | `systemd --user` unit (`sops-nix.service`)
+| `systemd --user` unit (`sops-nix.service`)
 
- |
+|
 | **Ownership** | Configurable `owner`, `group`, and `mode`
 
- | Always owned by your user (only `mode` and `path` apply)
+| Always owned by your user (only `mode` and `path` apply)
 
- |
+|
 | **Boot-Time Users** | Supports `neededForUsers = true` for `hashedPasswordFile`
 
- | Runs after user session starts
+| Runs after user session starts
 
- |
+|
 
 Are you looking to configure a specific use case next—such as bootstrapping keys onto a fresh host (`nixos-anywhere`), multi-host secret sharing, or encrypting binary/JSON/`.env` files directly?

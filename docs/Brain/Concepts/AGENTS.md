@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 # AGENTS.md
 
 **AGENTS.md** is an open, Markdown-based file format designed as a "README for

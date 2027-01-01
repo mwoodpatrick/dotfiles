@@ -1,3 +1,12 @@
+---
+type: Concept
+title: Verso Flow
+description: "Workflow for managing my LLM wiki using docs in Verso/Lean format"
+status: stable
+tags: []
+generated: { by: human:mwoodpatrick, at: 2027-01-01T16:21:14Z }
+---
+
 # Flow
 
 ## Directory Structure

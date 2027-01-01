@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 # Markdown
 
 This knowledge base uses the Pandoc Markdown format. For information on other

@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 The **Curry–Howard–Lambek correspondence** (often called the **computational trinitarianism** or the **propositions-as-types-as-objects** correspondence) is a remarkable structural isomorphism linking three seemingly separate fields: **intuitionistic logic**, **typed lambda calculus (programming)**, and **category theory**.
 
 It shows that these three domains are not merely analogous—they are mathematically the exact same structure written in three different notations.

@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 # [Firefox](https://www.firefox.com/en-US/)
 
 The support page contains technical information that might be useful when you’re trying to solve a problem. 

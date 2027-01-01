@@ -1,3 +1,13 @@
+---
+type: spec
+title: Okf
+description: My notes on the OKF format
+resource: https://github.com/open-knowledge-format/open-knowledge-format
+tags: []
+status: stable
+generated: { by: human:mwoodpatrick, at: 2027-01-01T15:57:48Z }
+---
+
 # OKF
 
 **OKF** (Open Knowledge Format) and **AI-XF** (AI eXchange Format) are companion

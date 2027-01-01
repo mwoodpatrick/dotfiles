@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 # Add-Concept
 
 name: add-concept description: Add a new atomic concept note to the Verso/Lean 4

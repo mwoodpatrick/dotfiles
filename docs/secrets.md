@@ -1,21 +1,27 @@
-# Secret Management 
+---
+type: Concept
+title: Secret Management
+description: "Managing secrets in my NixOS environment"
+status: stable
+tags: []
+generated: { by: human:mwoodpatrick, at: 2027-01-01T16:30:04Z }
+---
+
+# Secret Management
 
 # Mozill SOPS
 
 **Mozilla SOPS** (**S**ecrets **OP**eration**S**) is an open-source editor and command-line tool for managing encrypted files. Originally created by Mozilla (and now maintained by the CNCF community at [getsops/sops](https://github.com/getsops/sops), it solves the problem of safely storing secrets—such as passwords, API keys, TLS certificates, and tokens—directly inside version-controlled Git repositories alongside your infrastructure or application code.
 
----
+______________________________________________________________________
 
 ### Core Concept: Value-Only Encryption
 
 Unlike tools that encrypt an entire file into an unreadable binary blob, SOPS understands structured formats (**YAML**, **JSON**, **.env**, **INI**, and **binary** files):
 
-* **Keys stay in plaintext:** Structural keys remain readable so `git diff` and pull request reviews clearly show *which* secret changed without exposing the secret itself.
+- **Keys stay in plaintext:** Structural keys remain readable so `git diff` and pull request reviews clearly show *which* secret changed without exposing the secret itself.
 
-
-* **Values are encrypted:** Every leaf value is encrypted individually using AES-256-GCM, and SOPS appends a `sops` metadata block at the bottom of the file containing the encrypted data keys and integrity MAC.
-
-
+- **Values are encrypted:** Every leaf value is encrypted individually using AES-256-GCM, and SOPS appends a `sops` metadata block at the bottom of the file containing the encrypted data keys and integrity MAC.
 
 ```yaml
 # Example of a SOPS-encrypted YAML file stored in Git
@@ -31,21 +37,19 @@ sops:
 
 ```
 
----
+______________________________________________________________________
 
 ### Key Management Backends
 
 SOPS supports encrypting the file's master data key against multiple cryptographic backends simultaneously, making it easy to share secrets across developers, CI pipelines, and servers:
 
-* **age:** Modern, lightweight, zero-configuration public-key encryption (the standard choice in the Nix/NixOS ecosystem via `sops-nix`).
+- **age:** Modern, lightweight, zero-configuration public-key encryption (the standard choice in the Nix/NixOS ecosystem via `sops-nix`).
 
+- **PGP / GPG:** Traditional asymmetric keypairs.
 
-* **PGP / GPG:** Traditional asymmetric keypairs.
+- **Cloud KMS:** AWS KMS, GCP Cloud KMS, Azure Key Vault, and HashiCorp Vault Transit.
 
-
-* **Cloud KMS:** AWS KMS, GCP Cloud KMS, Azure Key Vault, and HashiCorp Vault Transit.
-
----
+______________________________________________________________________
 
 ### Configuration via `.sops.yaml`
 
@@ -65,64 +69,61 @@ creation_rules:
 
 ```
 
----
+______________________________________________________________________
 
 ### Common CLI Workflow
 
-* **Create or edit an encrypted file** (decrypts into `$EDITOR` in a temporary file, then re-encrypts on save):
-
+- **Create or edit an encrypted file** (decrypts into `$EDITOR` in a temporary file, then re-encrypts on save):
 
 ```bash
 sops secrets/secrets.yaml
 
 ```
 
+- **Decrypt to stdout** (useful in scripts or CI):
 
-* **Decrypt to stdout** (useful in scripts or CI):
 ```bash
 sops -d secrets/secrets.yaml
 
 ```
 
+- **Extract a single nested value:**
 
-* **Extract a single nested value:**
 ```bash
 sops -d --extract '["database"]["password"]' secrets/secrets.yaml
 
 ```
 
+- **Re-encrypt files after adding or rotating keys in `.sops.yaml`:**
 
-* **Re-encrypt files after adding or rotating keys in `.sops.yaml`:**
 ```bash
 sops updatekeys secrets/secrets.yaml
 
 ```
 
-
-
----
+______________________________________________________________________
 
 ### Usage with Nix & NixOS (`sops-nix`)
 
 In Nix and NixOS, SOPS is used primarily through **`sops-nix`** ([github:Mic92/sops-nix](https://github.com/Mic92/sops-nix)). Because anything evaluated by Nix is copied into the world-readable `/nix/store`, putting plaintext secrets in `.nix` files exposes them to all local users. `sops-nix` keeps the encrypted files safe in Git and `/nix/store`, then decrypts them at system activation or login into an in-memory `tmpfs` (`/run/secrets` for NixOS system services, or `$XDG_RUNTIME_DIR/secrets.d` for Home Manager) with strict permissions.
 
 Would you like to dive deeper into standalone SOPS usage (such as CLI workflows, KMS integration, or CI/CD decryption) or a specific `sops-nix` scenario?
-# NixOs & sops
 
+# NixOs & sops
 
 Because every file evaluated by Nix is copied into the world-readable `/nix/store`, putting plaintext passwords, API keys, or private certificates directly into your `.nix` configuration exposes them to every user on the system (and commits them to Git).
 
 **`sops-nix`** (built on Mozilla's **SOPS** — *Secrets OPerationS*) solves this by allowing you to store encrypted YAML, JSON, `.env`, or binary files safely in your Nix repository and decrypting them into an in-memory `tmpfs` (`/run/secrets`) at system activation time.
 
----
+______________________________________________________________________
 
 ### How `sops-nix` Works
 
 1. **Encrypted in Git & `/nix/store`:** You encrypt a file (e.g., `secrets.yaml`) using an **age** or **GPG** public key. Because the ciphertext is safe to read, Nix copies the encrypted file into `/nix/store` during evaluation without leaking secrets.
-2. **Decrypted at Activation (`/run/secrets`):** During `nixos-rebuild switch` (or boot), the `sops-nix` activation script uses the machine's private key (such as `/var/lib/sops-nix/key.txt` or a key derived from `/etc/ssh/ssh_host_ed25519_key`) to decrypt the secrets into `/run/secrets/<secret-name>` in RAM with strict file ownership and permissions (`0400`).
-3. **Referenced by Path in NixOS:** NixOS modules point to `config.sops.secrets.<name>.path` (which evaluates to `"/run/secrets/<name>"`) rather than embedding secret strings into derivations.
+1. **Decrypted at Activation (`/run/secrets`):** During `nixos-rebuild switch` (or boot), the `sops-nix` activation script uses the machine's private key (such as `/var/lib/sops-nix/key.txt` or a key derived from `/etc/ssh/ssh_host_ed25519_key`) to decrypt the secrets into `/run/secrets/<secret-name>` in RAM with strict file ownership and permissions (`0400`).
+1. **Referenced by Path in NixOS:** NixOS modules point to `config.sops.secrets.<name>.path` (which evaluates to `"/run/secrets/<name>"`) rather than embedding secret strings into derivations.
 
----
+______________________________________________________________________
 
 ### Step-by-Step Setup (Flakes + `age`)
 
@@ -258,11 +259,12 @@ Point `sops` to your encrypted file and private key, declare the secrets you wan
 
 ```
 
----
+______________________________________________________________________
 
 ### Advanced Features
 
-* **Secret Templates (`sops.templates`):** If a service requires a configuration file containing a secret embedded alongside non-secret settings (such as a `.env` file or TOML config), `sops-nix` can render the template at activation time:
+- **Secret Templates (`sops.templates`):** If a service requires a configuration file containing a secret embedded alongside non-secret settings (such as a `.env` file or TOML config), `sops-nix` can render the template at activation time:
+
 ```nix
 sops.templates."app.env" = {
   owner = "my-app";
@@ -274,15 +276,14 @@ sops.templates."app.env" = {
 
 ```
 
-
-* **Home Manager Integration:** Importing `sops-nix.homeManagerModules.sops` decrypts user-level secrets via a `systemd --user` service into `$XDG_RUNTIME_DIR/secrets.d` (symlinked at `~/.config/sops-nix/secrets`).
-* **SSH Host Key Reuse:** Instead of maintaining a separate `age` key file, you can set `sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];` and derive the corresponding `age1...` public key for `.sops.yaml` using `nix-shell -p ssh-to-age --run "ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub"`.
+- **Home Manager Integration:** Importing `sops-nix.homeManagerModules.sops` decrypts user-level secrets via a `systemd --user` service into `$XDG_RUNTIME_DIR/secrets.d` (symlinked at `~/.config/sops-nix/secrets`).
+- **SSH Host Key Reuse:** Instead of maintaining a separate `age` key file, you can set `sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];` and derive the corresponding `age1...` public key for `.sops.yaml` using `nix-shell -p ssh-to-age --run "ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub"`.
 
 Are you setting up `sops-nix` for system-level NixOS services, Home Manager user secrets, or both?
 
 Using **`sops-nix`** for both NixOS system services and Home Manager user environments is best structured with **two separate encrypted files** (one for root-owned system secrets, one for user-owned secrets) and **two decryption keys** (a machine host key for boot/system activation, and your user `age` key for Home Manager activation).
 
----
+______________________________________________________________________
 
 ### 1. Directory Structure & Keys Setup
 
@@ -303,6 +304,7 @@ nixos-config/
 #### Generate Keys
 
 1. **User `age` key** (stored in `~/.config/sops/age/keys.txt`, used both to edit secrets from your workstation and by Home Manager at login/activation):
+
 ```bash
 mkdir -p ~/.config/sops/age
 nix-shell -p age --run "age-keygen -o ~/.config/sops/age/keys.txt"
@@ -311,8 +313,8 @@ nix-shell -p age --run "age-keygen -y ~/.config/sops/age/keys.txt"
 
 ```
 
-
 2. **System host `age` key** (stored in `/var/lib/sops-nix/key.txt` for root-level decryption during `nixos-rebuild` and boot):
+
 ```bash
 sudo mkdir -p /var/lib/sops-nix
 nix-shell -p age --run "sudo age-keygen -o /var/lib/sops-nix/key.txt"
@@ -320,8 +322,6 @@ nix-shell -p age --run "sudo age-keygen -o /var/lib/sops-nix/key.txt"
 sudo nix-shell -p age --run "age-keygen -y /var/lib/sops-nix/key.txt"
 
 ```
-
-
 
 #### Configure `.sops.yaml`
 
@@ -354,7 +354,7 @@ git add .sops.yaml secrets/system.yaml secrets/user.yaml
 
 ```
 
----
+______________________________________________________________________
 
 ### 2. `flake.nix` Wiring (NixOS + Home Manager)
 
@@ -409,7 +409,7 @@ Import both `sops-nix.nixosModules.sops` (in your NixOS system modules) and `sop
 
 *(Note: If you use standalone `homeManagerConfiguration` instead of the NixOS module, add `sops-nix.homeManagerModules.sops` directly to the `modules` list inside `home-manager.lib.homeManagerConfiguration`.)*
 
----
+______________________________________________________________________
 
 ### 3. System Secrets in `configuration.nix`
 
@@ -446,7 +446,7 @@ System secrets decrypt to `/run/secrets/<name>` and are owned by `root` (or the 
 
 ```
 
----
+______________________________________________________________________
 
 ### 4. User Secrets in `home.nix`
 
@@ -490,7 +490,7 @@ Home Manager runs a `systemd --user` unit (`sops-nix.service`) that decrypts `se
 
 ```
 
----
+______________________________________________________________________
 
 ### Key Differences Between System and User `sops-nix`
 
@@ -503,10 +503,9 @@ Home Manager runs a `systemd --user` unit (`sops-nix.service`) that decrypts `se
 
 Would you like examples for specific secrets (such as SSH keys, Wi-Fi/NetworkManager credentials, or a multi-host setup)?
 
-
 Practical patterns for **SSH keys**, **Wi-Fi / NetworkManager credentials**, and **multi-host setups** using `sops-nix` across NixOS and Home Manager:
 
----
+______________________________________________________________________
 
 ### 1. SSH Keys (User & Host)
 
@@ -565,13 +564,14 @@ sops.secrets."ssh_host_ed25519_key" = {
 
 ```
 
----
+______________________________________________________________________
 
 ### 2. Wi-Fi & NetworkManager Credentials (NixOS System)
 
 NetworkManager expects `.env`-style `KEY=VALUE` files when using `networking.networkmanager.ensureProfiles.environmentFiles` (the declarative way to inject Wi-Fi passwords without hardcoding them).
 
 1. **In `secrets/system.yaml`:**
+
 ```yaml
 wifi:
   home_psk: "super-secret-home-wifi"
@@ -579,8 +579,8 @@ wifi:
 
 ```
 
-
 2. **In `configuration.nix`:** Use `sops.templates` to render an environment file containing the variables referenced in `ensureProfiles`:
+
 ```nix
 { config, ... }:
 
@@ -622,10 +622,9 @@ wifi:
 
 ```
 
-
 *(If you use `networking.wireless` / `wpa_supplicant` instead of NetworkManager, pass `secretsFile = config.sops.templates."wireless.env".path;` and reference `@HOME_WIFI_PSK@` inside `networking.wireless.networks."MyHomeSSID".pskRaw` or `psk`.)*
 
----
+______________________________________________________________________
 
 ### 3. Multi-Host Setup (Per-Host + Shared Secrets)
 
@@ -732,14 +731,15 @@ nix-shell -p sops --run "sops updatekeys secrets/shared.yaml"
 
 How the **underlying key file** is created and how the variable gets set depends on whether you are creating a personal/admin key on the CLI or letting `sops-nix` generate a machine key on NixOS:
 
----
+______________________________________________________________________
 
 ### 1. Creating the Key File Manually (For Your User / Admin Key)
 
 If you are generating a personal `age` key pair to encrypt and edit secrets from your shell:
 
 1. **Generate the private key file using `age-keygen`:**
-By default, `sops` looks for `~/.config/sops/age/keys.txt` on Linux (or `~/Library/Application Support/sops/age/keys.txt` on macOS) even without `SOPS_AGE_KEY_FILE` set, so creating it at that standard path is the cleanest approach:
+   By default, `sops` looks for `~/.config/sops/age/keys.txt` on Linux (or `~/Library/Application Support/sops/age/keys.txt` on macOS) even without `SOPS_AGE_KEY_FILE` set, so creating it at that standard path is the cleanest approach:
+
 ```bash
 mkdir -p ~/.config/sops/age
 age-keygen -o ~/.config/sops/age/keys.txt
@@ -747,9 +747,9 @@ chmod 600 ~/.config/sops/age/keys.txt
 
 ```
 
-
 *This writes a file containing a comment with your public key (`# public key: age1...`) and your private key (`AGE-SECRET-KEY-1...`).*
-2. **Alternatively, convert an existing SSH ed25519 key to an age key:**
+2\. **Alternatively, convert an existing SSH ed25519 key to an age key:**
+
 ```bash
 mkdir -p ~/.config/sops/age
 ssh-to-age -private-key -i ~/.ssh/id_ed25519 > ~/.config/sops/age/keys.txt
@@ -757,50 +757,48 @@ chmod 600 ~/.config/sops/age/keys.txt
 
 ```
 
-
 3. **Set `SOPS_AGE_KEY_FILE` (only needed if you store the file in a non-default location):**
-If you put the key somewhere else (e.g., `/mnt/secure/age-key.txt` or a project directory), export the variable in your shell config (`~/.bashrc`, `~/.zshrc`, or `.envrc`):
+   If you put the key somewhere else (e.g., `/mnt/secure/age-key.txt` or a project directory), export the variable in your shell config (`~/.bashrc`, `~/.zshrc`, or `.envrc`):
+
 ```bash
 export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
 
 ```
 
-
-
----
+______________________________________________________________________
 
 ### 2. Automatic Creation in NixOS (`sops-nix`)
 
 In a NixOS setup using `sops-nix`, the key file is created automatically during system activation (`setupSecrets`) when you configure `sops.age` in your NixOS configuration:
 
-* **Auto-generating a standalone machine age key:**
+- **Auto-generating a standalone machine age key:**
+
 ```nix
 sops.age.keyFile = "/var/lib/sops-nix/key.txt";
 sops.age.generateKey = true;
 
 ```
 
-
 During `nixos-rebuild switch`, `sops-install-secrets` checks if `/var/lib/sops-nix/key.txt` exists. If it does not, it generates a new private key there (`0600`, owned by `root:root`) and prints its `age1...` public key to the console.
 
+- **Deriving from an existing SSH host key:**
 
-* **Deriving from an existing SSH host key:**
 ```nix
 sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
 ```
 
-
 Instead of creating a separate file, `sops-nix` converts the host's SSH ed25519 key into an age key in memory during activation.
-* **Setting `SOPS_AGE_KEY_FILE` for your interactive shell via NixOS / Home Manager:**
-If you want `SOPS_AGE_KEY_FILE` populated in your user session automatically so `sops secrets.yaml` works without passing flags:
+
+- **Setting `SOPS_AGE_KEY_FILE` for your interactive shell via NixOS / Home Manager:**
+  If you want `SOPS_AGE_KEY_FILE` populated in your user session automatically so `sops secrets.yaml` works without passing flags:
+
 ```nix
 environment.sessionVariables = {
   SOPS_AGE_KEY_FILE = "/home/<your-user>/.config/sops/age/keys.txt";
 };
 
 ```
-
 
 *(Or in Home Manager via `home.sessionVariables.SOPS_AGE_KEY_FILE = "${config.xdg.configHome}/sops/age/keys.txt";`.)*
 .sops.yaml Configuration
@@ -819,19 +817,23 @@ stores – Configures formatting options for YAML, JSON, ENV, INI, etc.
 Example Configuration
 
 creation_rules:
-# Match *.dev.yaml files and encrypt with AWS KMS + PGP + age
-- path_regex: \.dev\.yaml$
-kms: arn:aws:kms:us-west-2:111111111111:key/abc123
-pgp: FBC7B9E2A4F9289AC0C1D4843D16CEE4A27381B4
-age: age1s3cqcks5genc6ru8chl0hkkd04zmxvczsvdxq99ekffe4gmvjpzsedk23c
 
-# Match *.prod.yaml files and encrypt with different keys
-- path_regex: \.prod\.yaml$
-kms: arn:aws:kms:us-west-2:222222222222:key/xyz789
-pgp: FBC7B9E2A4F9289AC0C1D4843D16CEE4A27381B4
-hc_vault_transit_uri: http://localhost:8200/v1/sops/keys/prodkey
+# Match \*.dev.yaml files and encrypt with AWS KMS + PGP + age
+
+- path_regex: .dev.yaml$
+  kms: arn:aws:kms:us-west-2:111111111111:key/abc123
+  pgp: FBC7B9E2A4F9289AC0C1D4843D16CEE4A27381B4
+  age: age1s3cqcks5genc6ru8chl0hkkd04zmxvczsvdxq99ekffe4gmvjpzsedk23c
+
+# Match \*.prod.yaml files and encrypt with different keys
+
+- path_regex: .prod.yaml$
+  kms: arn:aws:kms:us-west-2:222222222222:key/xyz789
+  pgp: FBC7B9E2A4F9289AC0C1D4843D16CEE4A27381B4
+  hc_vault_transit_uri: http://localhost:8200/v1/sops/keys/prodkey
 
 # Default rule for all other files
+
 - pgp: FBC7B9E2A4F9289AC0C1D4843D16CEE4A27381B4
 
 stores:
@@ -884,7 +886,7 @@ nix-shell -p mkpasswd --run "mkpasswd -m sha-512"
 
 *(Enter your desired password when prompted and copy the resulting `$6$...` string.)*
 
----
+______________________________________________________________________
 
 ### 2. Store the Hash in Your SOPS Secrets File
 
@@ -892,39 +894,31 @@ Assuming you already have `.sops.yaml` configured with your `age` recipient keys
 
 1. Open your system secrets file with `sops`:
 
-
 ```bash
 nix-shell -p sops --run "sops secrets/system.yaml"
 
 ```
 
-
 2. Add a key containing the hash string from Step 1 (quote it so YAML preserves `$` characters verbatim):
+
 ```yaml
 user_password: "$6$rounds=4096$saltsaltsalt$hashedpasswordstring..."
 
 ```
 
-
 3. Save and exit so SOPS encrypts the value in place, then stage the file if using Nix Flakes (`git add secrets/system.yaml`).
 
-
-
----
+______________________________________________________________________
 
 ### 3. Configure `sops-nix` and `hashedPasswordFile` in NixOS
 
 In your NixOS configuration (`configuration.nix`):
 
-* Set **`neededForUsers = true`** on the secret so `sops-nix` decrypts it early during system activation *before* NixOS creates/updates user accounts (decrypted to `/run/secrets-for-users/<name>`).
+- Set **`neededForUsers = true`** on the secret so `sops-nix` decrypts it early during system activation *before* NixOS creates/updates user accounts (decrypted to `/run/secrets-for-users/<name>`).
 
+- Set **`users.mutableUsers = false`** (recommended for declarative user management) so NixOS overwrites `/etc/shadow` with your declared password hash rather than ignoring it after initial user creation.
 
-* Set **`users.mutableUsers = false`** (recommended for declarative user management) so NixOS overwrites `/etc/shadow` with your declared password hash rather than ignoring it after initial user creation.
-
-
-* Point **`hashedPasswordFile`** at `config.sops.secrets.user_password.path`.
-
-
+- Point **`hashedPasswordFile`** at `config.sops.secrets.user_password.path`.
 
 ```nix
 { config, ... }:
@@ -971,38 +965,32 @@ In your NixOS configuration (`configuration.nix`):
 
 ```
 
-
----
+______________________________________________________________________
 
 ### 4. Apply and Verify
 
 1. Rebuild your system:
-
 
 ```bash
 sudo nixos-rebuild switch --flake .#<your-host>
 
 ```
 
-
 2. Verify that the password hash was decrypted and applied:
-* Check that the decrypted secret file exists (readable only by `root`):
 
-
+- Check that the decrypted secret file exists (readable only by `root`):
 
 ```bash
 sudo ls -l /run/secrets-for-users/user_password
 
 ```
 
-* Test password authentication (for example with `su - $USER` from another shell or `sudo -k && sudo true`).
+- Test password authentication (for example with `su - $USER` from another shell or `sudo -k && sudo true`).
 
 ### Common Pitfalls
 
-* **Forgetting `neededForUsers = true`:** Standard `sops.secrets` are decrypted *after* user creation, causing `nixos-rebuild` to fail because the file path does not exist yet when `users` activation runs.
+- **Forgetting `neededForUsers = true`:** Standard `sops.secrets` are decrypted *after* user creation, causing `nixos-rebuild` to fail because the file path does not exist yet when `users` activation runs.
 
+- **Leaving `users.mutableUsers = true` (the default):** If your user already exists on the machine, NixOS will not update an existing user's password from `hashedPasswordFile` unless `users.mutableUsers = false;` is set.
 
-* **Leaving `users.mutableUsers = true` (the default):** If your user already exists on the machine, NixOS will not update an existing user's password from `hashedPasswordFile` unless `users.mutableUsers = false;` is set.
-
-
-* **Trailing newlines or plaintext passwords:** Ensure `user_password` in YAML holds the `$6$...` hash string (not plaintext) and contains no extra whitespace/newlines.
+- **Trailing newlines or plaintext passwords:** Ensure `user_password` in YAML holds the `$6$...` hash string (not plaintext) and contains no extra whitespace/newlines.

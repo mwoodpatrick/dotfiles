@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 # Lean
 
 **Lean 4** is a dual-purpose language: it is both an

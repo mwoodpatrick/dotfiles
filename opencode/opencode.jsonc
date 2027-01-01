@@ -1,9 +1,35 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  /* Model format: "provider/model_name"
-     Uses Ollama cloud model for deep reasoning / chat / build tasks */
+  // Primary model for this repository (provider/model)
+  // Model format: "provider/model_name"
+  //   Uses Ollama cloud model for deep reasoning / chat / build tasks
   "model": "ollama/gpt-oss:120b-cloud",
+
+  // Default mode when starting a session ("plan" or "build")
   "default_agent": "plan",
+  
   // Automatically format modified files
   "formatter": true,
+
+  // OpenCode v2 agent model assignment (e.g., lightweight title generation)
+  //  "agents": {
+  //    "title": {
+  //      "model": "ollama/qwen2.5-coder:7b"
+  //    }
+  //  },
+
+  "providers": {
+    "ollama": {
+      "name": "Ollama (Local / Cloud)",
+      "settings": {
+        // "baseURL": "{env:OLLAMA_HOST}"
+        "baseURL": "http://localhost:11434/v1"
+      },
+      "models": {
+        "gpt-oss:120b-cloud": {
+          "name": "gpt-oss:120b-cloud",
+        },
+      },
+    },
+  },
 }

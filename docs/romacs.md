@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 **Romacs** is a Rust-based reimplementation of an Emacs Lisp machine and editor, released in December 2026 by developer Thanos Apollo. Rather than aiming to be a drop-in fork of GNU Emacs like the older *Remacs* project, Romacs is a clean-slate rewrite built around multi-threading, GPU rendering, and native AI agent orchestration.
 
 ### Key Architecture & Features

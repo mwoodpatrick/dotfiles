@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 In developer circles—and across the themes in your notes—**"The Holy Grail of Development Environments"** refers to achieving **byte-for-byte reproducibility across every machine (local dev, CI/CD, and production) with zero host pollution, native execution speed, and seamless IDE automation.**
 
 In modern workflows, the stack widely considered closest to this ideal combines **Nix Flakes**, **`direnv`**, and (when needed) **microVMs or FHS sandboxes**:

@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 # AGENTS.md
 
 ## Repository Purpose

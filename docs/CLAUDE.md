@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with

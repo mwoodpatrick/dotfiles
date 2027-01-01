@@ -1,3 +1,8 @@
+---
+type: Concept
+description: ""
+---
+
 # Google Cloud AI
 
 In Google Cloud, API keys are not generated directly inside a billing account; instead, you generate an API key inside a **Google Cloud Project** that is linked to your **Google Cloud Prepay** billing account.

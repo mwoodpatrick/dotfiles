@@ -1,3 +1,12 @@
+---
+type: Concept
+title: Pandoc
+description: "My Notes on the Pandoc app"
+status: stable
+tags: []
+generated: { by: human:mwoodpatrick, at: 2027-01-01T16:14:50Z }
+---
+
 # Pandoc
 
 **Yes, [Pandoc](https://pandoc.org/#) is free and open-source software.** Its
