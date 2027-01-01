@@ -16,7 +16,7 @@ let
   xdg_state = "${projects_root}/state";
   browser = "firefox.desktop"; # Or "chromium-browser.desktop", "brave-browser.desktop"
   firefoxPolicies =
-    (builtins.fromJSON (builtins.readFile ../../mozilla/firefox/policies.json)).policies;
+    (builtins.fromJSON (builtins.readFile ../mozilla/firefox/policies.json)).policies;
   inherit (lib) mkForce;
   win32yank = pkgs.stdenvNoCC.mkDerivation {
     pname = "win32yank";
