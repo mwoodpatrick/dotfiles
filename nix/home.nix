@@ -162,6 +162,10 @@ in
       antigravity-ide # Agentic development platform, evolving the IDE into the agent-first era
       atool
       bash-language-server
+      markitdown
+      rustfmt
+      sox
+      wsl-open
       shellcheck # Required backend linter utilized by the Bash LSP
       black # Python formatters & linters
       unstable.bun
