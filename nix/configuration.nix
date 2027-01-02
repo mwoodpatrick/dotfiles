@@ -169,7 +169,7 @@
     # Path to age key file used for sops decryptio (should not be checked into repo and be an absolute path)
     # Or if deriving from your SSH host key instead:
     # age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-    age.keyFile = "/mnt/wsl/projects/git/dotfiles/nix/wsl/sops/age/keyFile.txt";
+    age.keyFile = "/mnt/wsl/projects/git/dotfiles/nix/sops/age/keyFile.txt";
     # This will generate a new key if the key specified above does not exist
     age.generateKey = true;
 
