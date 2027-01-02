@@ -161,6 +161,7 @@ in
       antigravity-cli # Google's Go-based terminal user interface (TUI) agent client
       antigravity-ide # Agentic development platform, evolving the IDE into the agent-first era
       atool
+      bash-language-server
       shellcheck # Required backend linter utilized by the Bash LSP
       black # Python formatters & linters
       unstable.bun
