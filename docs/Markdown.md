@@ -1,16 +1,20 @@
 ---
 type: Concept
-description: ""
+title: Markdown
+description: "Describes the Markdown version and metadata we use in this repo"
+status: stable
+tags: []
+generated: { by: human:mwoodpatrick, at: 2027-01-02T13:53:39Z }
 ---
 
-# Markdown
+## Markdown
 
 This knowledge base uses the Pandoc Markdown format. For information on other
 Markdown variants see:
 
 [The ultimate markdown cheat sheet for the AI era](https://medium.com/@yugenelee/the-ultimate-markdown-cheat-sheet-for-the-ai-era-15a8d12de439)
 
-## Pandoc Markdown
+### Pandoc Markdown
 
 **Pandoc Markdown** is Pandoc’s extended Markdown dialect designed for technical
 writing, academic publishing, and multi-format conversion (HTML, PDF/LaTeX,
@@ -18,11 +22,13 @@ DOCX, EPUB, and more). It is based on standard Markdown but adds built-in
 extensions so you can write rich, structured documents without dropping down to
 raw HTML or LaTeX.
 
+### Formatting & Validating Markdown files
+
 To format and validate the Markdown files we use the rust program
-[rumdl](https://github.com/rvben/rumdl)
+[rumdl](https://github.com/rvben/rumdl) configured in home.nix.
 
 ```bash
-# After installing with Homebrew, Cargo, npm, pip, uv, or another package manager
+
 rumdl check .
 
 # Format files (exits 0 on success, even if unfixable violations remain)
@@ -35,111 +41,33 @@ rumdl check --fix .
 rumdl init
 ```
 
-### Key Extensions Over Standard Markdown / GFM
+The default configuration file (`rumdl.toml`) lives at the repository root
+(generated with `rumdl init`). It enables Pandoc‑specific checks such as
+fenced‑div validation and citation formatting. See the `rumdl` docs for the full
+rule list.
 
-- **YAML Metadata Block:** Put document metadata (title, author, date,
-  bibliography path, CSL style) at the top of the file between `---` delimiters.
+Document Metadata
 
-```yaml
----
-title: "Notes on Formal Proofs"
-author: "Jane Doe"
-bibliography: references.bib
----
-
-```
-
-This knowledge base extends the metadata to support [OKF](OKF.md) and
-[AI-XF](AI-XF.md).
-
-- **Native Citations (`@key`):** Integrates directly with BibTeX (`.bib`),
-  BibLaTeX, or CSL JSON files via `--citeproc`.
-
-```markdown
-As established in the original paper [@knuth1984], weaving and tangling are distinct.
-According to @knuth1984 [p. 97], programs should be written for humans first.
-
-```
-
-- **Footnotes:** Supports both inline notes (`^[This is a footnote.]`) and
-  reference-style notes (`[^1]`).
-- **Math (LaTeX):** Native inline math (`$P \to Q$`) and display math
-  (`$$...$$`).
-- **Fenced Divs & Bracketed Spans:** Attach CSS classes, IDs, or custom
-  attributes to blocks and inline text (used heavily for callouts, columns, and
-  custom filters):
-
-```markdown
-::: {.note}
-This is a custom block that Lua filters or CSS can style.
-:::
-
-```
-
-- **Definition Lists & Multiple Table Types:** Supports simple tables, grid
-  tables, multiline tables, and pipe tables, plus term/definition lists.
-- **Custom Line Blocks & Smart Typography:** Preserves line breaks with `|`
-  prefixes and automatically converts straight quotes, `--`, `---`, and `...`
-  into typographic equivalents.
-
-### Common Workflow & Flags
-
-In your notebook's workflows (e.g., HTML, EPUB, or DocBook XML → Markdown), you
-can explicitly target or tweak Pandoc Markdown vs. GFM:
-
-- `-f markdown` / `-t markdown`: Use Pandoc's full Markdown dialect.
-
-- `-t gfm` or `-t gfm-raw_html`: Target GitHub Flavored Markdown (with optional
-  stripping of leftover inline HTML tags like `<span>` or `<div>`).
-
-- `--wrap=none`: Keep paragraphs on single lines for cleaner Git diffs and LLM
-  processing.
-
-- `--citeproc`: Resolve `@key` citations against your `bibliography` file and
-  automatically append a formatted References section.
-
-### Pandoc Markdown vs. CommonMark / GFM
-
-- **Use Pandoc Markdown** when Pandoc is your publishing engine (generating
-  PDFs, DOCX, EPUB, or academic papers with citations, math, and Lua filters).
-- **Use GFM (`-t gfm`)** when publishing directly to GitHub, GitLab, or
-  static-site generators that don't understand Pandoc-specific syntax like
-  fenced `:::` divs or `[@key]` citations.
-
-### Official References for Pandoc Markdown
-
-- **Pandoc User’s Guide (Pandoc’s Markdown):**
-  `[https://pandoc.org/MANUAL.html#pandocs-markdown](https://pandoc.org/MANUAL.html#pandocs-markdown)`
-  — The authoritative spec for every extension (`yaml_metadata_block`,
-  `citations`, `fenced_divs`, `bracketed_spans`, `grid_tables`, `footnotes`,
-  `tex_math_dollars`, etc.).
-- **Pandoc Citations & CSL (`--citeproc`):**
-  `[https://pandoc.org/MANUAL.html#citations](https://pandoc.org/MANUAL.html#citations)`
-  — Covers `@key` syntax, BibTeX/BibLaTeX/CSL JSON bibliographies, author
-  suppression (`-@key`), and locators (`[@key, p. 42]`).
-- **Pandoc Demos & Examples:**
-  `[https://pandoc.org/demos.html](https://pandoc.org/demos.html)` —
-  Ready-to-run conversion commands across HTML, PDF, DOCX, EPUB, and LaTeX.
-- **Lua Filters:**
-  `[https://pandoc.org/lua-filters.html](https://pandoc.org/lua-filters.html)` —
-  Extending Pandoc Markdown AST transformations using Lua.
+We use [OKF](OKF.md) with [AI-XF](AI-XF.md) extensions to provide document
+metadata as a header to our markdown files. See the header in this document
+and the links provided for examples of the metadata and how to specify it.
 
 ______________________________________________________________________
 
-### Using Pandoc Markdown in Neovim
+#### Using Pandoc Markdown in Neovim
 
 Because Neovim treats `.md` files as standard Markdown, writing
 **Pandoc Markdown** comfortably comes down to four pieces: syntax/highlighting,
 citation completion, compiling/previewing, and NixOS integration.
 
-#### 1. Syntax & Treesitter Highlighting
+##### 1. Syntax & Treesitter Highlighting
 
 Modern Neovim’s `markdown` and `markdown_inline` Treesitter parsers handle
 headings, math, links, and YAML frontmatter well. For Pandoc-specific extensions
 (`::: {.div}`, `[@key]`, inline footnotes `^[...]`), `render-markdown.nvim` or
 `vim-pandoc-syntax` can improve visual rendering in the buffer.
 
-#### 2. Citation Completion (`@key` from `.bib` files)
+##### 2. Citation Completion (`@key` from `.bib` files)
 
 If you use a `references.bib` file, add a completion source so typing `@`
 autocompletes citation keys from your YAML `bibliography:` field or a global
@@ -152,7 +80,7 @@ autocompletes citation keys from your YAML `bibliography:` field or a global
 - **`telescope-bibtex.nvim`** — Fuzzy-search your `.bib` library and insert
   `@key` or `[@key]` directly into the buffer.
 
-#### 3. Compiling & Previewing from Neovim
+##### 3. Compiling & Previewing from Neovim
 
 You can compile the current buffer to PDF/HTML/DOCX directly with `:!` or a
 small keymap in `lua/config/keymaps.lua`:
@@ -177,10 +105,105 @@ end, { desc = "Pandoc: Build HTML with citations" })
 If you want automatic recompilation on save, trigger `vim.fn.jobstart` inside a
 `BufWritePost` autocommand for `*.md` files so Neovim stays non-blocking.
 
-#### 4. Tip for Your NixOS Setup
+##### 4. Tip for Your NixOS Setup
 
 Ensure `pandoc` (and `texlive` / `tectonic` if compiling to PDF) is available in
 your project's `flake.nix` devShell or Home Manager packages so Neovim inherits
 it directly from `$PATH`. If you want to follow links or open local files inside
 Neovim, use `gf` for local files and `gx` (with `xdg-utils` or `wslu` on WSL-2)
 for external URLs.
+
+### Document format conversion
+
+We use both **MarkItDown** (Microsoft) and **Pandoc** to convert documents into
+Markdown. They support different workflows:
+**MarkItDown is a one-way LLM ingestion extractor** designed to turn messy
+real-world files into clean Markdown for AI prompts/RAG, while
+**Pandoc is a universal bidirectional document compiler** that translates
+between dozens of structured markup formats via an Abstract Syntax Tree (AST).
+
+______________________________________________________________________
+
+#### Side-by-Side Comparison
+
+| Dimension | MarkItDown (`markitdown`) | Pandoc (`pandoc`) |
+|--------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| **Primary Goal** | **AI / LLM context ingestion** (extracting readable Markdown from arbitrary files) | **Universal document conversion** (publishing, typesetting, format‑to‑format translation) |
+| **Conversion Direction** | **Many‑to‑One** (Everything → Markdown only) | **Many‑to‑Many** (40+ input formats ↔ 60+ output formats via a typed AST) |
+| **Supported Inputs** | PDF, DOCX, PPTX, XLSX, HTML, CSV, JSON, XML, ZIP, EPUB, audio (transcription), images (EXIF/OCR/LLM captioning), YouTube URLs | Markdown (GFM, CommonMark, MultiMarkdown), HTML, LaTeX, DOCX, ODT, EPUB, AsciiDoc, reStructuredText, Org, Typst, MediaWiki, JATS, etc. (**cannot read PDFs** as input) |
+| **PDF Handling** | **Built‑in** (extracts text, tables, and structure from `.pdf`) | **Output only** (generates PDFs via LaTeX/Typst/WeasyPrint; cannot parse `.pdf` input) |
+| **Spreadsheets & Slides** | **First‑class** (`.xlsx`, `.pptx` → Markdown tables & slide sections) | No native `.xlsx` or `.pptx` *input* reader (only writes `.pptx` output) |
+| **Multimodal / Media** | Supports OCR, audio transcription, and optional LLM‑generated image descriptions | Pure text/markup/asset handling (no OCR, audio, or AI captioning) |
+| **Structural Fidelity & Customization** | Heuristic extraction tuned for LLM token efficiency; limited formatting/AST control | High structural fidelity; extensible with **Lua filters**, custom writers, templates, CSL citations, and `--wrap=none` |
+| **Runtime & Footprint** | Python package (`python3Packages.markitdown`) with heavier optional ML/media dependencies | Standalone compiled Haskell binary (`pkgs.pandoc`), fast startup, zero Python runtime needed |
+
+______________________________________________________________________
+
+#### When to Use Which
+
+| Need | Choose |
+|------|--------|
+| Extract text from PDFs/Office files → LLM | `markitdown` |
+| Convert between markup formats (HTML↔MD, EPUB↔MD) | `pandoc` |
+| Generate PDF/LaTeX output with citations | `pandoc` |
+| One‑off ingestion without extra tooling | `markitdown` |
+
+##### Use **MarkItDown** when
+
+- **Ingesting non-markup / office files for LLMs or Neovim AI plugins** (e.g.,
+  `codecompanion.nvim` using `markitdown` to read a `.pdf`, `.pptx`, or `.xlsx`
+  attachment into chat context).
+- **You need PDF, Excel, or PowerPoint extraction**, since Pandoc does not read
+  `.pdf`, `.xlsx`, or `.pptx` files.
+- **You want zero-config "just give me Markdown text"** from mixed archives, web
+  pages, or media files.
+
+##### Use **Pandoc** when
+
+- **Converting between structured markup formats** (HTML, EPUB, AsciiDoc, LaTeX,
+  Org, reStructuredText, DOCX) into clean GitHub-Flavored Markdown
+  (`-t gfm-raw_html --wrap=none`) for your knowledge base or **Verso** pipeline
+  (`md_to_verso.py`).
+
+- **Exporting Markdown to publishing formats** (PDF via LaTeX/Typst, DOCX, EPUB,
+  HTML, Beamer slides).
+
+- **You need deterministic AST transformations** (stripping raw HTML wrappers,
+  rewriting links/headings with Lua filters, or preserving academic citations
+  and math blocks cleanly).
+
+______________________________________________________________________
+
+#### Summary Rule of Thumb
+
+- **`markitdown`**: Best as an **AI/RAG extractor** ("get text out of PDFs,
+  Office docs, and media into Markdown").
+- **`pandoc`**: Best as a **document compiler** ("convert cleanly between
+  structured markup formats and publishing outputs").
+
+### References
+
+- **Pandoc User’s Guide (Pandoc’s Markdown):**
+  `[https://pandoc.org/MANUAL.html#pandocs-markdown](https://pandoc.org/MANUAL.html#pandocs-markdown)`
+  — The authoritative spec for every extension (`yaml_metadata_block`,
+  `citations`, `fenced_divs`, `bracketed_spans`, `grid_tables`, `footnotes`,
+  `tex_math_dollars`, etc.).
+
+- **Pandoc Citations & CSL (`--citeproc`):**
+  `[https://pandoc.org/MANUAL.html#citations](https://pandoc.org/MANUAL.html#citations)`
+  — Covers `@key` syntax, BibTeX/BibLaTeX/CSL JSON bibliographies, author
+  suppression (`-@key`), and locators (`[@key, p. 42]`).
+
+- **Pandoc Demos & Examples:**
+  `[https://pandoc.org/demos.html](https://pandoc.org/demos.html)` —
+  Ready-to-run conversion commands across HTML, PDF, DOCX, EPUB, and LaTeX.
+
+- **Lua Filters:**
+  `[https://pandoc.org/lua-filters.html](https://pandoc.org/lua-filters.html)` —
+  Extending Pandoc Markdown AST transformations using Lua.
+
+  ### Contributing to this guide
+
+  If you notice outdated information or want to add a new tool, edit this file
+  in a branch and open a Pull Request. Follow the repository’s contribution
+  guidelines (`CONTRIBUTING.md`).
